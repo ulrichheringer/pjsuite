@@ -5,7 +5,6 @@ import {
   getClientView,
   getProject,
   getVisibility,
-  projectStatusLabels,
   saveVisibility,
   visibilityBlocks,
   visibilityLabels,
@@ -16,8 +15,7 @@ import {
 } from "@/api";
 import { ClientPreview } from "@/client-preview";
 import { Switch } from "@/components/ui/switch";
-import { Stepper } from "@/stepper";
-import { Badge, Banner, Button, Loading } from "@/ui";
+import { Banner, Button, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/projetos/$id_/visibilidade")({ component: VisibilityPage });
 
@@ -49,17 +47,15 @@ function VisibilityPage() {
 
   if (!project || !view) {
     return (
-      <div className="product">
-        <main className="pro-main">
-          {loadFailed ? (
-            <Banner title="Não foi possível carregar a visibilidade." tone="danger">
-              Tente novamente em instantes.
-            </Banner>
-          ) : (
-            <Loading />
-          )}
-        </main>
-      </div>
+      <>
+        {loadFailed ? (
+          <Banner title="Não foi possível carregar a visibilidade." tone="danger">
+            Tente novamente em instantes.
+          </Banner>
+        ) : (
+          <Loading />
+        )}
+      </>
     );
   }
 
@@ -78,53 +74,47 @@ function VisibilityPage() {
   }
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>O cliente vê o que faz sentido.</h1>
-            <p>Ligue ou desligue os blocos e confira a prévia ao lado.</p>
+    <>
+      <PageHeading
+        eyebrow="ACORDO"
+        title="O cliente vê o que faz sentido."
+        description="Ligue ou desligue os blocos e confira a prévia ao lado."
+      />
+      {problem && <Banner title={problem} tone="danger" />}
+      <div className="visibility-layout">
+        <section className="surface visibility-controls">
+          <h2>Visibilidade dos blocos</h2>
+          <p>Identificação e contrato são sempre visíveis.</p>
+          {visibilityBlocks.map((block) => (
+            <div className="switch-row" key={block}>
+              <label htmlFor={`visible-${block}`}>
+                <strong>{visibilityLabels[block]}</strong>
+                <small>{visible[block] ? "Visível para o cliente" : "Só você vê"}</small>
+              </label>
+              <Switch
+                id={`visible-${block}`}
+                checked={visible[block] ?? true}
+                disabled={project.archived || saving.includes(block)}
+                onCheckedChange={(on) => toggle(block, on)}
+              />
+            </div>
+          ))}
+          <Button className="full" asChild>
+            <Link to="/projetos/$id/contrato" params={{ id }}>
+              Conferir contrato
+              <ArrowRight />
+            </Link>
+          </Button>
+        </section>
+        <div className="client-preview">
+          <div className="preview-label">
+            <Eye size={16} /> ASSIM O CLIENTE VÊ
           </div>
-          <Badge>{projectStatusLabels[project.status]}</Badge>
-        </header>
-        <Stepper id={id} current="visibilidade" />
-        {problem && <Banner title={problem} tone="danger" />}
-        <div className="visibility-layout">
-          <section className="surface visibility-controls">
-            <h2>Visibilidade dos blocos</h2>
-            <p>Identificação e contrato são sempre visíveis.</p>
-            {visibilityBlocks.map((block) => (
-              <div className="switch-row" key={block}>
-                <label htmlFor={`visible-${block}`}>
-                  <strong>{visibilityLabels[block]}</strong>
-                  <small>{visible[block] ? "Visível para o cliente" : "Só você vê"}</small>
-                </label>
-                <Switch
-                  id={`visible-${block}`}
-                  checked={visible[block] ?? true}
-                  disabled={project.archived || saving.includes(block)}
-                  onCheckedChange={(on) => toggle(block, on)}
-                />
-              </div>
-            ))}
-            <Button className="full" asChild>
-              <Link to="/projetos/$id/contrato" params={{ id }}>
-                Conferir contrato
-                <ArrowRight />
-              </Link>
-            </Button>
-          </section>
-          <div className="client-preview">
-            <div className="preview-label">
-              <Eye size={16} /> ASSIM O CLIENTE VÊ
-            </div>
-            <div className="client-preview-body">
-              <ClientPreview view={view} />
-            </div>
+          <div className="client-preview-body">
+            <ClientPreview view={view} />
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

@@ -9,7 +9,8 @@ import {
   type FieldErrors,
   type ProfileInput,
 } from "@/api";
-import { Avatar, Banner, Button, Choice, Field, Loading, UploadBox } from "@/ui";
+import { phoneMask } from "@/format";
+import { Avatar, Banner, Button, Choice, Field, Loading, PageHeading, UploadBox } from "@/ui";
 
 export const Route = createFileRoute("/perfil")({ component: ProfilePage });
 
@@ -40,17 +41,15 @@ function ProfilePage() {
 
   if (!form) {
     return (
-      <div className="product">
-        <main className="pro-main">
-          {failed ? (
-            <Banner title="Não foi possível carregar o perfil." tone="danger">
-              Tente novamente em instantes.
-            </Banner>
-          ) : (
-            <Loading />
-          )}
-        </main>
-      </div>
+      <>
+        {failed ? (
+          <Banner title="Não foi possível carregar o perfil." tone="danger">
+            Tente novamente em instantes.
+          </Banner>
+        ) : (
+          <Loading />
+        )}
+      </>
     );
   }
 
@@ -87,91 +86,103 @@ function ProfilePage() {
   }
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
+    <>
+      <PageHeading
+        eyebrow="PERFIL PROFISSIONAL"
+        title="Um perfil com a sua assinatura."
+        description="Esses dados apresentam você nos projetos e contratos."
+      />
+      {failed && (
+        <Banner title="Não foi possível concluir." tone="danger">
+          Seus dados foram mantidos. Confira os campos e tente novamente.
+        </Banner>
+      )}
+      {saved && <Banner title="Perfil salvo." tone="success" />}
+      <form className="form-surface" onSubmit={submit} noValidate>
+        <div className="profile-banner">
+          <Avatar
+            size="large"
+            name={form.name}
+            src={avatarVersion === null ? undefined : `/api/profile/avatar?v=${avatarVersion}`}
+          />
           <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Um perfil com a sua assinatura.</h1>
-            <p>Esses dados apresentam você nos projetos e contratos.</p>
+            <h3>{form.name}</h3>
+            <p>Seu nome acompanha cada projeto.</p>
           </div>
-        </header>
-        {failed && (
-          <Banner title="Não foi possível concluir." tone="danger">
-            Seus dados foram mantidos. Confira os campos e tente novamente.
-          </Banner>
-        )}
-        {saved && <Banner title="Perfil salvo." tone="success" />}
-        <form className="form-surface" onSubmit={submit} noValidate>
-          <div className="profile-banner">
-            <Avatar
-              size="large"
-              name={form.name}
-              src={avatarVersion === null ? undefined : `/api/profile/avatar?v=${avatarVersion}`}
-            />
-            <div>
-              <h3>{form.name}</h3>
-              <p>Seu nome acompanha cada projeto.</p>
-            </div>
-          </div>
-          {avatarError && (
-            <Banner title="Foto não enviada." tone="danger">
-              {avatarError}
-            </Banner>
-          )}
           <UploadBox
-            title="Enviar foto"
+            title={avatarVersion === null ? "Enviar foto" : "Trocar foto"}
             hint="PNG, JPG ou WebP · até 2 MB"
             accept="image/png,image/jpeg,image/webp"
             multiple={false}
+            compact
             onFiles={upload}
           />
-          <div className="two-col">
-            <Field
-              label="Nome profissional"
-              value={form.name}
-              onChange={set("name")}
-              error={errors.name}
-              required
-            />
-            <Field
-              label="Nome do negócio"
-              value={form.businessName}
-              onChange={set("businessName")}
-            />
-            <Field
-              label="E-mail de contato"
-              type="email"
-              value={form.contactEmail}
-              onChange={set("contactEmail")}
-              error={errors.contactEmail}
-              required
-            />
-            <Field label="Telefone" value={form.phone} onChange={set("phone")} />
-            <Choice
-              label="Área de atuação"
-              options={areas}
-              value={form.area}
-              onChange={set("area")}
-            />
-            <Field label="Cidade" value={form.city} onChange={set("city")} />
-          </div>
-          <Field label="Apresentação curta" value={form.bio} onChange={set("bio")} area />
-          <div className="form-actions">
-            {saved ? (
-              <Button type="button" onClick={() => navigate({ to: "/" })}>
-                Continuar
-                <ArrowRight />
-              </Button>
-            ) : (
-              <Button type="submit" disabled={pending}>
-                {pending ? "Salvando…" : "Salvar perfil e continuar"}
-                <ArrowRight />
-              </Button>
-            )}
-          </div>
-        </form>
-      </main>
-    </div>
+        </div>
+        {avatarError && (
+          <Banner title="Foto não enviada." tone="danger">
+            {avatarError}
+          </Banner>
+        )}
+        <div className="two-col">
+          <Field
+            label="Nome profissional"
+            value={form.name}
+            onChange={set("name")}
+            error={errors.name}
+            required
+          />
+          <Field label="Nome do negócio" value={form.businessName} onChange={set("businessName")} />
+          <Field
+            label="E-mail de contato"
+            type="email"
+            value={form.contactEmail}
+            onChange={set("contactEmail")}
+            error={errors.contactEmail}
+            required
+          />
+          <Field
+            label="Telefone"
+            type="tel"
+            inputMode="tel"
+            placeholder="(11) 98765-4321"
+            mask={phoneMask}
+            value={form.phone}
+            onChange={set("phone")}
+          />
+          <Choice
+            label="Área de atuação"
+            options={areas}
+            value={form.area}
+            onChange={set("area")}
+          />
+          <Field
+            label="Cidade"
+            placeholder="São Paulo, SP"
+            value={form.city}
+            onChange={set("city")}
+          />
+        </div>
+        <Field
+          label="Apresentação curta"
+          hint="Aparece para o cliente junto com o projeto."
+          value={form.bio}
+          onChange={set("bio")}
+          area
+        />
+        <div className="form-actions">
+          {saved ? (
+            <Button type="button" onClick={() => navigate({ to: "/inicio" })}>
+              Continuar
+              <ArrowRight />
+            </Button>
+          ) : (
+            <Button type="submit" disabled={pending}>
+              {pending ? "Salvando…" : "Salvar perfil e continuar"}
+              <ArrowRight />
+            </Button>
+          )}
+        </div>
+      </form>
+    </>
   );
 }

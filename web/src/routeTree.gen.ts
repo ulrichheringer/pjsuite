@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AvisosRouteImport } from './routes/avisos'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as ClientesIndexRouteImport } from './routes/clientes.index'
 import { Route as ClientesIdRouteImport } from './routes/clientes.$id'
@@ -58,6 +59,11 @@ const CadastroRoute = CadastroRouteImport.update({
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InicioRoute = InicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/avisos': typeof AvisosRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
+  '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/avisos': typeof AvisosRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
+  '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/avisos': typeof AvisosRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
+  '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/cadastro'
     | '/entrar'
+    | '/inicio'
     | '/perfil'
     | '/clientes/$id'
     | '/clientes/novo'
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/cadastro'
     | '/entrar'
+    | '/inicio'
     | '/perfil'
     | '/clientes/$id'
     | '/clientes/novo'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/cadastro'
     | '/entrar'
+    | '/inicio'
     | '/perfil'
     | '/clientes/$id'
     | '/clientes/novo'
@@ -393,6 +405,7 @@ export interface RootRouteChildren {
   AvisosRoute: typeof AvisosRoute
   CadastroRoute: typeof CadastroRoute
   EntrarRoute: typeof EntrarRoute
+  InicioRoute: typeof InicioRoute
   PerfilRoute: typeof PerfilRoute
   ClientesIdRoute: typeof ClientesIdRoute
   ClientesNovoRoute: typeof ClientesNovoRoute
@@ -449,6 +462,13 @@ declare module '@tanstack/react-router' {
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inicio': {
+      id: '/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof InicioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -641,6 +661,7 @@ const rootRouteChildren: RootRouteChildren = {
   AvisosRoute: AvisosRoute,
   CadastroRoute: CadastroRoute,
   EntrarRoute: EntrarRoute,
+  InicioRoute: InicioRoute,
   PerfilRoute: PerfilRoute,
   ClientesIdRoute: ClientesIdRoute,
   ClientesNovoRoute: ClientesNovoRoute,

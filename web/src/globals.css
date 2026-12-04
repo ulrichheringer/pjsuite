@@ -72,6 +72,13 @@
 * {
   box-sizing: border-box;
 }
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}
 body {
   margin: 0;
   background: var(--background);

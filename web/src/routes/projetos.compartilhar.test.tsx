@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { jsonResponse, mockFetch, renderAt } from "@/test-utils";
@@ -85,7 +85,9 @@ test("a viewed link shows Visto and the latest client request", async () => {
   renderAt("/projetos/5/compartilhar");
 
   expect(await screen.findByText("Alteração solicitada")).toBeVisible();
-  expect(screen.getByRole("listitem")).toHaveTextContent("Visto pelo cliente");
+  expect(within(screen.getByRole("main")).getByRole("listitem")).toHaveTextContent(
+    "Visto pelo cliente",
+  );
   expect(screen.getByText("Trocar prazo")).toBeVisible();
 });
 

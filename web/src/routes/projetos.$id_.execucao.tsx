@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { Check, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import {
   addTask,
   deleteStageFile,
@@ -20,7 +20,7 @@ import { fileMeta, precheck } from "@/attachments";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Banner, Blank, Button, FileRow, Loading, UploadBox } from "@/ui";
+import { Banner, Blank, Button, FileRow, Loading, UploadBox, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/projetos/$id_/execucao")({ component: ExecutionPage });
 
@@ -57,60 +57,80 @@ function ExecutionPage() {
     return ok;
   };
 
+  const tasks = stages?.flatMap((stage) => stage.tasks) ?? [];
+  const done = tasks.filter((task) => task.done).length;
+
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ACOMPANHAMENTO</span>
-            <h1>Execução</h1>
-            <p>Marque tarefas, avance cada etapa e guarde os arquivos de trabalho.</p>
-          </div>
-          <Button asChild variant="outline">
-            <Link to="/projetos/$id" params={{ id }}>
-              <ArrowLeft />
-              Voltar ao projeto
-            </Link>
-          </Button>
-        </header>
+    <>
+      <PageHeading
+        eyebrow="ACOMPANHAMENTO"
+        title="Execução"
+        description="Marque tarefas, avance cada etapa e guarde os arquivos de trabalho."
+      >
         <Button asChild>
           <Link to="/projetos/$id/entrega" params={{ id }}>
+            <Send />
             Publicar entrega
           </Link>
         </Button>
-        {loadFailed && (
-          <Banner title="Não foi possível carregar a execução." tone="danger">
-            Tente novamente em instantes.
-          </Banner>
-        )}
-        {problem && <Banner title={problem} tone="danger" />}
-        {!stages && !loadFailed && <Loading />}
-        {stages?.length === 0 && (
-          <Blank
-            title="Nenhuma etapa para acompanhar."
-            description="As etapas do contrato assinado aparecem aqui."
+      </PageHeading>
+      {loadFailed && (
+        <Banner title="Não foi possível carregar a execução." tone="danger">
+          Tente novamente em instantes.
+        </Banner>
+      )}
+      {problem && <Banner title={problem} tone="danger" />}
+      {!stages && !loadFailed && <Loading />}
+      {stages?.length === 0 && (
+        <Blank
+          title="Nenhuma etapa para acompanhar."
+          description="As etapas do contrato assinado aparecem aqui."
+        />
+      )}
+      {!!tasks.length && (
+        <div className="exec-progress" aria-label="Progresso das tarefas">
+          <div>
+            <strong>
+              {done} de {tasks.length} tarefas concluídas
+            </strong>
+            <span>{Math.round((done / tasks.length) * 100)}%</span>
+          </div>
+          <span className="exec-progress-bar">
+            <span style={{ width: `${(done / tasks.length) * 100}%` }} />
+          </span>
+        </div>
+      )}
+      <div className="stage-stack">
+        {stages?.map((stage, index) => (
+          <StageCard
+            key={stage.id}
+            index={index}
+            projectId={id}
+            stage={stage}
+            run={run}
+            onProblem={setProblem}
           />
-        )}
-        {stages?.map((stage) => (
-          <StageCard key={stage.id} projectId={id} stage={stage} run={run} onProblem={setProblem} />
         ))}
-      </main>
-    </div>
+      </div>
+    </>
   );
 }
 
 function StageCard({
+  index,
   projectId,
   stage,
   run,
   onProblem,
 }: {
+  index: number;
   projectId: string;
   stage: ExecutionStage;
   run: Run;
   onProblem: (problem: string) => void;
 }) {
   const [title, setTitle] = useState("");
+  const finished = stage.tasks.filter((task) => task.done).length;
 
   async function submitTask(event: FormEvent) {
     event.preventDefault();
@@ -135,9 +155,17 @@ function StageCard({
   }
 
   return (
-    <section className="surface">
-      <div className="row-between section-heading">
-        <h2>{stage.name}</h2>
+    <section className="surface stage-card" data-status={stage.status}>
+      <header className="stage-card-head">
+        <span className={`phase-number ${stage.status === "done" ? "done" : ""}`}>
+          {stage.status === "done" ? <Check size={14} /> : String(index + 1).padStart(2, "0")}
+        </span>
+        <div>
+          <h2>{stage.name}</h2>
+          {(stage.timing || stage.deliverable) && (
+            <small>{[stage.timing, stage.deliverable].filter(Boolean).join(" · ")}</small>
+          )}
+        </div>
         <NativeSelect
           aria-label={`Status de ${stage.name}`}
           value={stage.status}
@@ -156,14 +184,21 @@ function StageCard({
             </NativeSelectOption>
           ))}
         </NativeSelect>
+      </header>
+      <div className="stage-card-label">
+        <span>Tarefas</span>
+        {!!stage.tasks.length && (
+          <small>
+            {finished}/{stage.tasks.length}
+          </small>
+        )}
       </div>
-      {(stage.timing || stage.deliverable) && (
-        <p>{[stage.timing, stage.deliverable].filter(Boolean).join(" · ")}</p>
-      )}
-      {stage.tasks.map((task) => (
-        <TaskRow key={task.id} projectId={projectId} task={task} run={run} />
-      ))}
-      <form className="check-label" onSubmit={submitTask}>
+      <ul className="task-list">
+        {stage.tasks.map((task) => (
+          <TaskRow key={task.id} projectId={projectId} task={task} run={run} />
+        ))}
+      </ul>
+      <form className="task-add" onSubmit={submitTask}>
         <Input
           aria-label={`Nova tarefa em ${stage.name}`}
           placeholder="Nova tarefa"
@@ -172,10 +207,13 @@ function StageCard({
           onChange={(event) => setTitle(event.target.value)}
         />
         <Button type="submit" variant="outline">
+          <Plus />
           Adicionar tarefa
         </Button>
       </form>
-      <UploadBox onFiles={upload} />
+      <div className="stage-card-label">
+        <span>Arquivos de trabalho</span>
+      </div>
       {stage.files.map((file) => (
         <FileRow
           key={file.id}
@@ -190,6 +228,7 @@ function StageCard({
           }
         />
       ))}
+      <UploadBox onFiles={upload} compact />
     </section>
   );
 }
@@ -204,7 +243,7 @@ function TaskRow({ projectId, task, run }: { projectId: string; task: ExecutionT
   }
 
   return (
-    <div className="check-label">
+    <li className="task-row" data-done={task.done}>
       <Checkbox
         aria-label={task.title}
         checked={task.done}
@@ -217,20 +256,22 @@ function TaskRow({ projectId, task, run }: { projectId: string; task: ExecutionT
       />
       {title === undefined ? (
         <>
-          <span>{task.title}</span>
+          <span className="task-title">{task.title}</span>
           <Button
             variant="ghost"
+            size="icon"
             aria-label={`Renomear tarefa ${task.title}`}
             onClick={() => setTitle(task.title)}
           >
-            Renomear
+            <Pencil />
           </Button>
         </>
       ) : (
-        <form className="check-label" onSubmit={rename}>
+        <form className="task-add" onSubmit={rename}>
           <Input
             aria-label={`Novo nome da tarefa ${task.title}`}
             required
+            autoFocus
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
@@ -244,11 +285,12 @@ function TaskRow({ projectId, task, run }: { projectId: string; task: ExecutionT
       )}
       <Button
         variant="ghost"
+        size="icon"
         aria-label={`Remover tarefa ${task.title}`}
         onClick={() => run(deleteTask(projectId, task.id), "Não foi possível remover a tarefa.")}
       >
-        Remover
+        <Trash2 />
       </Button>
-    </div>
+    </li>
   );
 }

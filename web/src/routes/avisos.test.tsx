@@ -48,14 +48,14 @@ test("notices list client actions with project, author and the unread badge", as
   noticeRoutes(twoNotices());
   renderAt("/avisos");
 
-  const items = await screen.findAllByRole("listitem");
+  const items = await within(await screen.findByRole("main")).findAllByRole("listitem");
   expect(items).toHaveLength(2);
   expect(items[0]).toHaveTextContent("Alteração solicitada: Trocar prazo");
   expect(items[0]).toHaveTextContent("Ensaio de marca");
   expect(items[0]).toHaveTextContent("Ana Lima");
   expect(within(items[0]).getByRole("link", { name: "Abrir projeto" })).toHaveAttribute(
     "href",
-    "/projetos/5",
+    "/projetos/5/revisao",
   );
   expect(screen.getByRole("link", { name: /Avisos/ })).toHaveTextContent("2");
 });
@@ -64,7 +64,7 @@ test("marking one notice as read updates the badge", async () => {
   const spy = noticeRoutes(twoNotices());
   renderAt("/avisos");
 
-  const first = (await screen.findAllByRole("listitem"))[0];
+  const first = (await within(await screen.findByRole("main")).findAllByRole("listitem"))[0];
   await userEvent.click(within(first).getByRole("button", { name: "Marcar como lida" }));
 
   expect(await screen.findByRole("link", { name: /Avisos/ })).toHaveTextContent("1");

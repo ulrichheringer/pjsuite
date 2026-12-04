@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { eventTitle, getPortalEvents, type PortalEvent } from "@/api";
 import { PortalPage } from "@/portal";
 import { Banner, Blank, Loading, Timeline } from "@/ui";
@@ -49,13 +49,16 @@ function ClientHistoryPage() {
   return (
     <PortalPage token={token}>
       {() => (
-        <section className="surface">
-          <h1>Histórico do projeto</h1>
-          <ClientHistory token={token} />
-          <Link to="/p/$token/acompanhar" params={{ token }}>
-            Voltar ao acompanhamento
-          </Link>
-        </section>
+        <>
+          <div className="client-project-intro">
+            <span className="eyebrow">HISTÓRICO</span>
+            <h1>Histórico do projeto</h1>
+            <p>Cada decisão registrada, com autoria e data.</p>
+          </div>
+          <section className="surface">
+            <ClientHistory token={token} />
+          </section>
+        </>
       )}
     </PortalPage>
   );

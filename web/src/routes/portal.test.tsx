@@ -181,7 +181,7 @@ test("a signed project shows the receipt and no decision actions", async () => {
   renderAt("/p/TOK");
 
   expect(await screen.findByText("Recibo demonstrativo")).toBeVisible();
-  expect(screen.getByText(/Assinado por Ana Lima/)).toBeVisible();
+  expect(screen.getByText(/Ana Lima · ana@example.com/)).toBeVisible();
   expect(screen.getByText(/abc123/)).toBeVisible();
   expect(screen.queryByRole("link", { name: /Revisar e assinar/ })).toBeNull();
   expect(screen.queryByRole("link", { name: /Solicitar alteração/ })).toBeNull();

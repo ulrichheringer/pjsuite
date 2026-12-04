@@ -19,7 +19,7 @@ function Login() {
     setPending(true);
     const outcome = await login({ email, password });
     setPending(false);
-    if (outcome.kind === "ok") return navigate({ to: "/" });
+    if (outcome.kind === "ok") return navigate({ to: "/inicio" });
     setError(
       outcome.kind === "invalid"
         ? (outcome.errors.form ?? "Confira seu e-mail e senha.")
@@ -44,12 +44,20 @@ function Login() {
         <Field
           label="E-mail"
           type="email"
+          autoComplete="email"
           placeholder="voce@exemplo.com"
           value={email}
           onChange={setEmail}
           required
         />
-        <Field label="Senha" type="password" value={password} onChange={setPassword} required />
+        <Field
+          label="Senha"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          required
+        />
         <Button type="submit" className="full" disabled={pending}>
           {pending ? "Entrando…" : "Entrar"}
           <ArrowRight size={18} />

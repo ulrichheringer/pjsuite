@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { FileSignature } from "lucide-react";
 import { getPortal, signContract, type FieldErrors, type Portal, type Receipt } from "@/api";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ContractPaper } from "@/contract-paper";
@@ -63,17 +64,35 @@ function SignForm({ token, portal: initial }: { token: string; portal: Portal })
   return (
     <div className="contract-layout">
       <ContractPaper view={portal.content} version={portal.version} />
-      <form className="surface contract-aside" onSubmit={submit}>
+      <form className="surface contract-aside" onSubmit={submit} noValidate>
         <h1>Assinar versão {portal.version}</h1>
         {failure !== "none" && <Banner title={failureTitles[failure]} tone="danger" />}
-        <Field label="Nome completo" required value={name} error={errors.name} onChange={setName} />
-        <Field label="E-mail" required value={email} error={errors.email} onChange={setEmail} />
+        <p className="small">Confira o contrato ao lado e confirme com seu nome e e-mail.</p>
+        <Field
+          label="Nome completo"
+          autoComplete="name"
+          required
+          value={name}
+          error={errors.name}
+          onChange={setName}
+        />
+        <Field
+          label="E-mail"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          required
+          value={email}
+          error={errors.email}
+          onChange={setEmail}
+        />
         <label className="check-label">
           <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} />
           Li e concordo com esta versão do contrato.
         </label>
         {errors.consent && <p className="field-error">{errors.consent}</p>}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className="full" disabled={pending}>
+          <FileSignature />
           {pending ? "Assinando…" : "Assinar"}
         </Button>
       </form>

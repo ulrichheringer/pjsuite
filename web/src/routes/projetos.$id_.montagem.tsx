@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, ChevronUp, EyeOff, Pencil, Plus } from "lucide-react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, ChevronDown, ChevronUp, EyeOff, Pencil, Plus, Save } from "lucide-react";
 import {
   createStage,
   deleteStage,
   getProject,
   listStages,
-  projectStatusLabels,
   reorderStages,
   saveBuilder,
   timingKindLabels,
@@ -18,11 +17,10 @@ import {
   type Stage,
   type StageInput,
 } from "@/api";
-import { Stepper } from "@/stepper";
 import { StageDialog } from "@/stage-dialog";
 import { PaymentPlan } from "@/payment-plan";
 import { Attachments } from "@/attachments";
-import { Badge, Banner, Button, Field, Loading, Section } from "@/ui";
+import { Banner, Button, Field, Loading, Section, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/projetos/$id_/montagem")({ component: BuilderPage });
 
@@ -124,17 +122,15 @@ function BuilderPage() {
 
   if (!project) {
     return (
-      <div className="product">
-        <main className="pro-main">
-          {loadFailed ? (
-            <Banner title="Não foi possível carregar a montagem." tone="danger">
-              Tente novamente em instantes.
-            </Banner>
-          ) : (
-            <Loading />
-          )}
-        </main>
-      </div>
+      <>
+        {loadFailed ? (
+          <Banner title="Não foi possível carregar a montagem." tone="danger">
+            Tente novamente em instantes.
+          </Banner>
+        ) : (
+          <Loading />
+        )}
+      </>
     );
   }
 
@@ -189,134 +185,136 @@ function BuilderPage() {
   };
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Montagem do projeto</h1>
-            <p>Monte uma estrutura que acompanha o seu jeito de trabalhar.</p>
-          </div>
-          <Badge>{projectStatusLabels[project.status]}</Badge>
-        </header>
-        <Stepper id={id} current="montagem" />
-        {problem && (
-          <Banner title={problem} tone="danger">
-            Seus dados foram mantidos. Confira os campos e tente novamente.
-          </Banner>
-        )}
-        {saved && <Banner title="Montagem salva." tone="success" />}
-        <div className="editor-layout">
-          <div className="stack">
-            <Section label="01 / Escopo">
-              <Field
-                label="O que será feito e qual resultado deve ser alcançado?"
-                area
-                value={text.scope}
-                error={errors.scope}
-                disabled={project.archived}
-                onChange={(scope) => change({ scope })}
-              />
-            </Section>
-            <Section label="02 / Etapas, tarefas e entregáveis">
-              <p className="section-intro">
-                Crie quantas etapas precisar. Cada uma pode ter data, período, duração relativa ou
-                apenas um marco de conclusão.
-              </p>
-              <div className="phase-list">
-                {stages.map((stage, i) => (
-                  <StageRow
-                    key={stage.id}
-                    stage={stage}
-                    number={i + 1}
-                    first={i === 0}
-                    last={i === stages.length - 1}
-                    readOnly={project.archived}
-                    onEdit={() => openDialog(stage)}
-                    onMove={(direction) => move(i, direction)}
-                  />
-                ))}
-              </div>
-              {!project.archived && (
-                <button className="add-phase-row" type="button" onClick={() => openDialog()}>
-                  <Plus size={18} />
-                  <span>
-                    <strong>Adicionar nova etapa</strong>
-                    <small>Defina tarefas, prazo, entregável e visibilidade.</small>
-                  </span>
-                </button>
-              )}
-            </Section>
-            <Section label="03 / Resultado final">
-              <Field
-                label="O que encerra o projeto?"
-                area
-                value={text.outcome}
-                error={errors.outcome}
-                disabled={project.archived}
-                onChange={(outcome) => change({ outcome })}
-              />
-            </Section>
-            <PaymentPlan projectId={id} readOnly={project.archived} />
-            <Attachments projectId={id} readOnly={project.archived} />
-          </div>
-          <aside className="editor-side">
-            <Section label="Estrutura do projeto">
-              <div className="builder-summary">
-                <span>
-                  <strong>{stages.length}</strong> etapas
-                </span>
-                <span>
-                  <strong>{stages.reduce((total, stage) => total + stage.tasks.length, 0)}</strong>{" "}
-                  tarefas
-                </span>
-              </div>
-              <p className="small">
-                A estrutura não é fixa. Você pode voltar e ajustar tudo antes de finalizar o
-                contrato.
-              </p>
-            </Section>
-            <Section label="Notas internas">
-              <Field
-                label="Só você vê"
-                area
-                value={text.notes}
-                error={errors.notes}
-                disabled={project.archived}
-                onChange={(notes) => change({ notes })}
-              />
-              <p className="small">
-                <EyeOff size={14} /> Oculto do cliente por padrão.
-              </p>
-            </Section>
+    <>
+      <PageHeading
+        eyebrow="ACORDO"
+        title="Montagem do projeto"
+        description="Monte uma estrutura que acompanha o seu jeito de trabalhar."
+      />
+      {problem && (
+        <Banner title={problem} tone="danger">
+          Seus dados foram mantidos. Confira os campos e tente novamente.
+        </Banner>
+      )}
+      {saved && <Banner title="Montagem salva." tone="success" />}
+      <div className="editor-layout">
+        <div className="stack">
+          <Section label="01 / Escopo">
+            <Field
+              label="O que será feito e qual resultado deve ser alcançado?"
+              area
+              value={text.scope}
+              error={errors.scope}
+              disabled={project.archived}
+              onChange={(scope) => change({ scope })}
+            />
+          </Section>
+          <Section label="02 / Etapas, tarefas e entregáveis">
+            <p className="section-intro">
+              Crie quantas etapas precisar. Cada uma pode ter data, período, duração relativa ou
+              apenas um marco de conclusão.
+            </p>
+            <div className="phase-list">
+              {stages.map((stage, i) => (
+                <StageRow
+                  key={stage.id}
+                  stage={stage}
+                  number={i + 1}
+                  first={i === 0}
+                  last={i === stages.length - 1}
+                  readOnly={project.archived}
+                  onEdit={() => openDialog(stage)}
+                  onMove={(direction) => move(i, direction)}
+                />
+              ))}
+            </div>
             {!project.archived && (
-              <Button variant="ghost" className="full" disabled={pending} onClick={save}>
+              <button className="add-phase-row" type="button" onClick={() => openDialog()}>
+                <Plus size={18} />
+                <span>
+                  <strong>Adicionar nova etapa</strong>
+                  <small>Defina tarefas, prazo, entregável e visibilidade.</small>
+                </span>
+              </button>
+            )}
+          </Section>
+          <Section label="03 / Resultado final">
+            <Field
+              label="O que encerra o projeto?"
+              area
+              value={text.outcome}
+              error={errors.outcome}
+              disabled={project.archived}
+              onChange={(outcome) => change({ outcome })}
+            />
+          </Section>
+          <PaymentPlan projectId={id} readOnly={project.archived} />
+          <Attachments projectId={id} readOnly={project.archived} />
+        </div>
+        <aside className="editor-side">
+          <Section label="Estrutura do projeto">
+            <div className="builder-summary">
+              <span>
+                <strong>{stages.length}</strong> etapas
+              </span>
+              <span>
+                <strong>{stages.reduce((total, stage) => total + stage.tasks.length, 0)}</strong>{" "}
+                tarefas
+              </span>
+            </div>
+            <p className="small">
+              A estrutura não é fixa. Você pode voltar e ajustar tudo antes de finalizar o contrato.
+            </p>
+          </Section>
+          <Section label="Notas internas">
+            <Field
+              label="Só você vê"
+              area
+              value={text.notes}
+              error={errors.notes}
+              disabled={project.archived}
+              onChange={(notes) => change({ notes })}
+            />
+            <p className="small">
+              <EyeOff size={14} /> Oculto do cliente por padrão.
+            </p>
+          </Section>
+          {!project.archived && (
+            <div className="editor-side-actions">
+              <Button className="full" disabled={pending} onClick={save}>
+                <Save />
                 {pending ? "Salvando…" : "Salvar rascunho"}
               </Button>
-            )}
-          </aside>
-        </div>
-        {dialog && (
-          <StageDialog
-            key={dialog.stage?.id ?? "new"}
-            stage={dialog.stage}
-            errors={dialogErrors}
-            problem={dialogProblem}
-            pending={pending}
-            onClose={() => setDialog(undefined)}
-            onSave={(input: StageInput) =>
-              changeStage(
-                dialog.stage ? updateStage(id, dialog.stage.id, input) : createStage(id, input),
-                "Não foi possível salvar a etapa.",
-              )
-            }
-            onRemove={() =>
-              dialog.stage &&
-              changeStage(deleteStage(id, dialog.stage.id), "Não foi possível remover a etapa.")
-            }
-          />
-        )}
-      </main>
-    </div>
+              <Button asChild variant="outline" className="full">
+                <Link to="/projetos/$id/visibilidade" params={{ id }}>
+                  Próximo: visibilidade
+                  <ArrowRight />
+                </Link>
+              </Button>
+            </div>
+          )}
+        </aside>
+      </div>
+      {dialog && (
+        <StageDialog
+          key={dialog.stage?.id ?? "new"}
+          stage={dialog.stage}
+          errors={dialogErrors}
+          problem={dialogProblem}
+          pending={pending}
+          onClose={() => setDialog(undefined)}
+          onSave={(input: StageInput) =>
+            changeStage(
+              dialog.stage ? updateStage(id, dialog.stage.id, input) : createStage(id, input),
+              "Não foi possível salvar a etapa.",
+            )
+          }
+          onRemove={() =>
+            dialog.stage &&
+            changeStage(deleteStage(id, dialog.stage.id), "Não foi possível remover a etapa.")
+          }
+        />
+      )}
+    </>
   );
 }

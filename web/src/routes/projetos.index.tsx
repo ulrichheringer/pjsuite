@@ -30,7 +30,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ClientSelect } from "@/project-fields";
-import { ProNav, useNotifications } from "@/pro-nav";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge, Banner, Blank, Button, Field, Loading } from "@/ui";
 
@@ -57,7 +56,6 @@ function ProjectsPage() {
   const [tab, setTab] = useState<"active" | "archived">("active");
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
-  const { notifications } = useNotifications();
 
   useEffect(() => {
     Promise.all([listProjects(), listProjects(true)]).then(([current, old]) => {
@@ -76,178 +74,169 @@ function ProjectsPage() {
   );
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <ProNav unread={notifications?.unread ?? 0} />
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Cada projeto, uma história.</h1>
-            <p>Do primeiro combinado à entrega final.</p>
-          </div>
-          <Button asChild>
-            <Link to="/projetos/novo">
-              <Plus />
-              Novo projeto
-            </Link>
-          </Button>
-        </header>
-        {created && <Banner title="Projeto criado." tone="success" />}
-        {actionFailure && (
-          <Banner title={actionFailure} tone="danger">
-            Nada foi alterado. Tente novamente.
-          </Banner>
-        )}
-        {failed ? (
-          <Banner title="Não foi possível carregar os projetos." tone="danger">
-            Tente novamente em instantes.
-          </Banner>
-        ) : !active ? (
-          <Loading />
-        ) : (
-          <>
-            <div className="list-toolbar">
-              <Tabs
-                value={tab}
-                onValueChange={(value) => setTab(value === "archived" ? "archived" : "active")}
-              >
-                <TabsList variant="line">
-                  <TabsTrigger value="active">
-                    Ativos <span className="tab-count">{active.length}</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="archived">
-                    Arquivados <span className="tab-count">{archived.length}</span>
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-              <div className="search-field">
-                <Search size={18} />
-                <input
-                  aria-label="Buscar projeto"
-                  placeholder="Buscar projeto ou cliente"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-            </div>
-            {shown.length ? (
-              <div className="project-grid">
-                {shown.map((p) => (
-                  <article className="project-card" key={p.id}>
-                    <div className="row-between">
-                      <span className="project-icon">
-                        <Briefcase size={22} />
-                      </span>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={`Ações de ${p.name}`}>
-                            <MoreHorizontal />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem
-                            onClick={() =>
-                              navigate({ to: "/projetos/$id", params: { id: String(p.id) } })
-                            }
-                          >
-                            Editar projeto
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setToDuplicate(p)}>
-                            Duplicar projeto
-                          </DropdownMenuItem>
-                          {!p.archived && (
-                            <DropdownMenuItem onClick={() => setToArchive(p)}>
-                              Arquivar projeto
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                    <small>{p.area}</small>
-                    <Link
-                      to="/projetos/$id"
-                      params={{ id: String(p.id) }}
-                      className="project-title"
-                    >
-                      {p.name}
-                      <ArrowUpRight className="project-arrow" />
-                    </Link>
-                    <p>{p.clientName}</p>
-                    <Badge>{projectStatusLabels[p.status]}</Badge>
-                    {p.reference && (
-                      <footer>
-                        <span>{p.reference}</span>
-                      </footer>
-                    )}
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <Blank
-                title={
-                  query
-                    ? "Nenhum projeto encontrado."
-                    : tab === "archived"
-                      ? "Nenhum projeto arquivado."
-                      : "Um bom projeto começa com um combinado."
-                }
-                description={
-                  query
-                    ? "Busque pelo nome do projeto, do cliente ou pela referência."
-                    : tab === "archived"
-                      ? "Projetos arquivados aparecerão aqui, com o histórico preservado."
-                      : "Crie seu primeiro projeto e reúna todos os detalhes."
-                }
-                action={
-                  query
-                    ? "Limpar busca"
-                    : tab === "archived"
-                      ? "Ver projetos ativos"
-                      : "Criar projeto"
-                }
-                onClick={() =>
-                  query
-                    ? setQuery("")
-                    : tab === "archived"
-                      ? setTab("active")
-                      : navigate({ to: "/projetos/novo" })
-                }
+    <>
+      <header className="page-heading">
+        <div>
+          <span className="eyebrow">ESPAÇO DE TRABALHO</span>
+          <h1>Cada projeto, uma história.</h1>
+          <p>Do primeiro combinado à entrega final.</p>
+        </div>
+        <Button asChild>
+          <Link to="/projetos/novo">
+            <Plus />
+            Novo projeto
+          </Link>
+        </Button>
+      </header>
+      {created && <Banner title="Projeto criado." tone="success" />}
+      {actionFailure && (
+        <Banner title={actionFailure} tone="danger">
+          Nada foi alterado. Tente novamente.
+        </Banner>
+      )}
+      {failed ? (
+        <Banner title="Não foi possível carregar os projetos." tone="danger">
+          Tente novamente em instantes.
+        </Banner>
+      ) : !active ? (
+        <Loading />
+      ) : (
+        <>
+          <div className="list-toolbar">
+            <Tabs
+              value={tab}
+              onValueChange={(value) => setTab(value === "archived" ? "archived" : "active")}
+            >
+              <TabsList variant="line">
+                <TabsTrigger value="active">
+                  Ativos <span className="tab-count">{active.length}</span>
+                </TabsTrigger>
+                <TabsTrigger value="archived">
+                  Arquivados <span className="tab-count">{archived.length}</span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <div className="search-field">
+              <Search size={18} />
+              <input
+                aria-label="Buscar projeto"
+                placeholder="Buscar projeto ou cliente"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
               />
-            )}
-          </>
-        )}
-        <AlertDialog open={!!toArchive} onOpenChange={(open) => !open && setToArchive(undefined)}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Arquivar este projeto?</AlertDialogTitle>
-              <AlertDialogDescription>
-                {toArchive?.name} sairá da lista de ativos. O contrato, o link e o histórico
-                permanecem disponíveis.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Manter ativo</AlertDialogCancel>
-              <AlertDialogAction onClick={() => toArchive && archive(toArchive)}>
-                Arquivar projeto
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        {toDuplicate && (
-          <DuplicateDialog
-            key={toDuplicate.id}
-            source={toDuplicate}
-            onClose={() => setToDuplicate(undefined)}
-            onCreated={(project) => {
-              setActive((list) => [project, ...(list ?? [])]);
-              setTab("active");
-              setCreated(true);
-              setToDuplicate(undefined);
-            }}
-          />
-        )}
-      </main>
-    </div>
+            </div>
+          </div>
+          {shown.length ? (
+            <div className="project-grid">
+              {shown.map((p) => (
+                <article className="project-card" key={p.id}>
+                  <div className="row-between">
+                    <span className="project-icon">
+                      <Briefcase size={20} />
+                    </span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label={`Ações de ${p.name}`}>
+                          <MoreHorizontal />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            navigate({ to: "/projetos/$id", params: { id: String(p.id) } })
+                          }
+                        >
+                          Editar projeto
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setToDuplicate(p)}>
+                          Duplicar projeto
+                        </DropdownMenuItem>
+                        {!p.archived && (
+                          <DropdownMenuItem onClick={() => setToArchive(p)}>
+                            Arquivar projeto
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  <small>{p.area}</small>
+                  <Link to="/projetos/$id" params={{ id: String(p.id) }} className="project-title">
+                    {p.name}
+                    <ArrowUpRight className="project-arrow" />
+                  </Link>
+                  <p>{p.clientName}</p>
+                  <footer>
+                    <Badge>{projectStatusLabels[p.status]}</Badge>
+                    {p.reference && <span>{p.reference}</span>}
+                  </footer>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <Blank
+              title={
+                query
+                  ? "Nenhum projeto encontrado."
+                  : tab === "archived"
+                    ? "Nenhum projeto arquivado."
+                    : "Um bom projeto começa com um combinado."
+              }
+              description={
+                query
+                  ? "Busque pelo nome do projeto, do cliente ou pela referência."
+                  : tab === "archived"
+                    ? "Projetos arquivados aparecerão aqui, com o histórico preservado."
+                    : "Crie seu primeiro projeto e reúna todos os detalhes."
+              }
+              action={
+                query
+                  ? "Limpar busca"
+                  : tab === "archived"
+                    ? "Ver projetos ativos"
+                    : "Criar projeto"
+              }
+              onClick={() =>
+                query
+                  ? setQuery("")
+                  : tab === "archived"
+                    ? setTab("active")
+                    : navigate({ to: "/projetos/novo" })
+              }
+            />
+          )}
+        </>
+      )}
+      <AlertDialog open={!!toArchive} onOpenChange={(open) => !open && setToArchive(undefined)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Arquivar este projeto?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {toArchive?.name} sairá da lista de ativos. O contrato, o link e o histórico
+              permanecem disponíveis.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Manter ativo</AlertDialogCancel>
+            <AlertDialogAction onClick={() => toArchive && archive(toArchive)}>
+              Arquivar projeto
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {toDuplicate && (
+        <DuplicateDialog
+          key={toDuplicate.id}
+          source={toDuplicate}
+          onClose={() => setToDuplicate(undefined)}
+          onCreated={(project) => {
+            setActive((list) => [project, ...(list ?? [])]);
+            setTab("active");
+            setCreated(true);
+            setToDuplicate(undefined);
+          }}
+        />
+      )}
+    </>
   );
 }
 

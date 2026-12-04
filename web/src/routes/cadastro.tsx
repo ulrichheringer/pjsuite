@@ -44,6 +44,7 @@ function Signup() {
       <form onSubmit={submit} noValidate>
         <Field
           label="Seu nome"
+          autoComplete="name"
           placeholder="Como você quer ser chamado?"
           value={name}
           onChange={setName}
@@ -53,6 +54,7 @@ function Signup() {
         <Field
           label="E-mail"
           type="email"
+          autoComplete="email"
           placeholder="voce@exemplo.com"
           value={email}
           onChange={setEmail}
@@ -62,6 +64,7 @@ function Signup() {
         <Field
           label="Senha"
           type="password"
+          autoComplete="new-password"
           placeholder="Pelo menos 8 caracteres"
           value={password}
           onChange={setPassword}

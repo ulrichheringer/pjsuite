@@ -1,16 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Pencil, Send } from "lucide-react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   getProject,
   getShare,
   listVersions,
-  projectStatusLabels,
   reviseContract,
   type FieldErrors,
   type Project,
   type Share,
 } from "@/api";
-import { Badge, Banner, Button, Field, Loading } from "@/ui";
+import { Banner, Button, Field, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/projetos/$id_/revisao")({ component: RevisionPage });
 
@@ -46,17 +46,15 @@ function RevisionPage() {
 
   if (!loaded) {
     return (
-      <div className="product">
-        <main className="pro-main">
-          {loadFailed ? (
-            <Banner title="Não foi possível carregar a revisão." tone="danger">
-              Tente novamente em instantes.
-            </Banner>
-          ) : (
-            <Loading />
-          )}
-        </main>
-      </div>
+      <>
+        {loadFailed ? (
+          <Banner title="Não foi possível carregar a revisão." tone="danger">
+            Tente novamente em instantes.
+          </Banner>
+        ) : (
+          <Loading />
+        )}
+      </>
     );
   }
 
@@ -74,51 +72,50 @@ function RevisionPage() {
     setProblem(true);
   }
 
-  const { project, request, nextVersion } = loaded;
+  const { request, nextVersion } = loaded;
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Um ajuste antes do sim.</h1>
-            <p>{project.name}</p>
-          </div>
-          <Badge>{projectStatusLabels[project.status]}</Badge>
-        </header>
-        {problem && (
-          <Banner title="Não foi possível publicar a nova versão." tone="danger">
-            Nada foi alterado. Tente novamente.
-          </Banner>
-        )}
-        {request && (
-          <Banner title="O cliente pediu uma alteração." tone="warning">
-            {request.message}
-          </Banner>
-        )}
-        <form className="surface" onSubmit={publish}>
+    <>
+      <PageHeading
+        eyebrow="ACORDO"
+        title="Um ajuste antes do sim."
+        description="Revise o que o cliente vai receber antes de finalizar o contrato."
+      />
+      {problem && (
+        <Banner title="Não foi possível publicar a nova versão." tone="danger">
+          Nada foi alterado. Tente novamente.
+        </Banner>
+      )}
+      {request && (
+        <Banner title="O cliente pediu uma alteração." tone="warning">
+          {request.message}
+        </Banner>
+      )}
+      <form className="surface" onSubmit={publish}>
+        <Field
+          label="O que mudou nesta versão?"
+          area
+          required
+          value={note}
+          error={errors.note}
+          onChange={setNote}
+        />
+        <Banner title={`A próxima publicação será a versão ${nextVersion}.`}>
+          O pedido e a versão anterior continuam registrados.
+        </Banner>
+        <div className="form-actions">
           <Button variant="outline" asChild>
             <Link to="/projetos/$id/montagem" params={{ id }}>
+              <Pencil />
               Editar projeto
             </Link>
           </Button>
-          <Field
-            label="O que mudou nesta versão?"
-            area
-            required
-            value={note}
-            error={errors.note}
-            onChange={setNote}
-          />
-          <Banner title={`A próxima publicação será a versão ${nextVersion}.`}>
-            O pedido e a versão anterior continuam registrados.
-          </Banner>
           <Button type="submit" disabled={pending}>
             {pending ? "Publicando…" : "Finalizar e reenviar"}
+            <Send />
           </Button>
-        </form>
-      </main>
-    </div>
+        </div>
+      </form>
+    </>
   );
 }

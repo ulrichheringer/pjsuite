@@ -1726,7 +1726,7 @@
   width: 100%;
   margin: 0 auto;
 }
-.auth-form > .logo {
+.auth-form > .auth-form-logo {
   display: none;
 }
 .auth-form h1 {
@@ -2339,7 +2339,7 @@
     padding: 40px 24px;
     max-width: 500px;
   }
-  .auth-form > .logo {
+  .auth-form > .auth-form-logo {
     display: flex;
     margin-bottom: 60px;
   }

@@ -3,8 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Circle } from "lucide-react";
 import { finalizeContract, getClientView, getProject, type ClientView } from "@/api";
 import { ContractPaper } from "@/contract-paper";
-import { Stepper } from "@/stepper";
-import { Badge, Banner, Button, Loading } from "@/ui";
+import { Banner, Button, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/projetos/$id_/contrato/")({ component: ContractPage });
 
@@ -40,17 +39,15 @@ function ContractPage() {
 
   if (!view) {
     return (
-      <div className="product">
-        <main className="pro-main">
-          {loadFailed ? (
-            <Banner title="Não foi possível carregar o contrato." tone="danger">
-              Tente novamente em instantes.
-            </Banner>
-          ) : (
-            <Loading />
-          )}
-        </main>
-      </div>
+      <>
+        {loadFailed ? (
+          <Banner title="Não foi possível carregar o contrato." tone="danger">
+            Tente novamente em instantes.
+          </Banner>
+        ) : (
+          <Loading />
+        )}
+      </>
     );
   }
 
@@ -67,48 +64,40 @@ function ContractPage() {
   }
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Tudo combinado, por escrito.</h1>
-            <p>
-              Versão 1 · {view.professional.name} · {view.client.name}
-            </p>
-          </div>
-          <Badge>Rascunho</Badge>
-        </header>
-        <Stepper id={id} current="contrato" />
-        {problem && (
-          <Banner title="Não foi possível finalizar o projeto." tone="danger">
-            Nada foi alterado. Tente novamente.
-          </Banner>
-        )}
-        <Banner title="Confira antes de finalizar.">
-          A versão final preserva escopo, valor e condições. Alterações posteriores geram uma nova
-          versão.
+    <>
+      <PageHeading
+        eyebrow="CONTRATO · RASCUNHO"
+        title="Tudo combinado, por escrito."
+        description={`Versão 1 · ${view.professional.name} · ${view.client.name}`}
+      />
+      {problem && (
+        <Banner title="Não foi possível finalizar o projeto." tone="danger">
+          Nada foi alterado. Tente novamente.
         </Banner>
-        <div className="contract-layout">
-          <ContractPaper view={view} version={1} />
-          <aside className="surface contract-aside">
-            <h2>Conferência final</h2>
-            {checklist(view).map(({ label, done }) => (
-              <p className="check-line" key={label}>
-                {done ? <Check size={16} /> : <Circle size={16} />}
-                {label}
-              </p>
-            ))}
-            <p className="small">
-              Texto demonstrativo. O conteúdo contratual definitivo será definido na implementação.
+      )}
+      <Banner title="Confira antes de finalizar.">
+        A versão final preserva escopo, valor e condições. Alterações posteriores geram uma nova
+        versão.
+      </Banner>
+      <div className="contract-layout">
+        <ContractPaper view={view} version={1} />
+        <aside className="surface contract-aside">
+          <h2>Conferência final</h2>
+          {checklist(view).map(({ label, done }) => (
+            <p className="check-line" key={label}>
+              {done ? <Check size={16} /> : <Circle size={16} />}
+              {label}
             </p>
-            <Button className="full" disabled={pending} onClick={finalize}>
-              {pending ? "Finalizando…" : "Finalizar projeto"}
-              <ArrowRight />
-            </Button>
-          </aside>
-        </div>
-      </main>
-    </div>
+          ))}
+          <p className="small">
+            Texto demonstrativo. O conteúdo contratual definitivo será definido na implementação.
+          </p>
+          <Button className="full" disabled={pending} onClick={finalize}>
+            {pending ? "Finalizando…" : "Finalizar projeto"}
+            <ArrowRight />
+          </Button>
+        </aside>
+      </div>
+    </>
   );
 }

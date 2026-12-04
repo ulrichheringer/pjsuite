@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Check } from "lucide-react";
 import { paymentKindLabels, timingKindLabels, type ClientView } from "@/api";
 import { money } from "@/format";
 import { FileRow, Section } from "@/ui";
@@ -21,7 +22,7 @@ export function ClientPreview({ view }: { view: ClientView }) {
   if (view.stages) {
     blocks.push(
       <Section key="stages" label="Do primeiro encontro à entrega">
-        <div className="phase-list">
+        <div className="phase-list client-phases">
           {view.stages.map((stage, i) => (
             <div key={i}>
               <span className="phase-number">{String(i + 1).padStart(2, "0")}</span>
@@ -42,11 +43,16 @@ export function ClientPreview({ view }: { view: ClientView }) {
   if (view.deliverables) {
     blocks.push(
       <Section key="deliverables" label="O que você recebe">
-        {view.deliverables.map((item, i) => (
-          <p key={i}>
-            <strong>{item.stage}</strong> · {item.text}
-          </p>
-        ))}
+        <ul className="deliverable-list">
+          {view.deliverables.map((item, i) => (
+            <li key={i}>
+              <Check size={16} />
+              <span>
+                <strong>{item.stage}</strong> · {item.text}
+              </span>
+            </li>
+          ))}
+        </ul>
       </Section>,
     );
   }
@@ -67,7 +73,7 @@ export function ClientPreview({ view }: { view: ClientView }) {
       </Section>,
     );
   }
-  if (view.attachments) {
+  if (view.attachments?.length) {
     blocks.push(
       <Section key="attachments" label="Arquivos do projeto">
         {view.attachments.map((file, i) => (
@@ -83,12 +89,16 @@ export function ClientPreview({ view }: { view: ClientView }) {
           {(view.professional.company || view.professional.name).toUpperCase()}
         </span>
         <h1>{view.project}</h1>
-        <div className="client-byline">
-          <span>
-            Preparado por <strong>{view.professional.name}</strong> para{" "}
-            <strong>{view.client.name}</strong>
-          </span>
-        </div>
+        <dl className="client-byline">
+          <div>
+            <dt>Preparado por</dt>
+            <dd>{view.professional.name}</dd>
+          </div>
+          <div>
+            <dt>Para</dt>
+            <dd>{view.client.name}</dd>
+          </div>
+        </dl>
       </div>
       {blocks}
     </>

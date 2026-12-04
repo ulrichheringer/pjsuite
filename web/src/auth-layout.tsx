@@ -21,7 +21,9 @@ export function AuthLayout({
     <div className="product">
       <div className="auth-layout">
         <aside className="auth-editorial">
-          <Logo inverse />
+          <Link to="/" aria-label="PJ Suite, página inicial">
+            <Logo inverse />
+          </Link>
           <div>
             <span className="eyebrow">DO ACORDO À ENTREGA</span>
             <h1>
@@ -40,7 +42,9 @@ export function AuthLayout({
           <small>PJ Suite · Feito para quem cria.</small>
         </aside>
         <div className="auth-form">
-          <Logo />
+          <Link to="/" className="auth-form-logo" aria-label="PJ Suite, página inicial">
+            <Logo />
+          </Link>
           <span className="eyebrow">SEU ESPAÇO DE TRABALHO</span>
           <h1>{title}</h1>
           <p>{subtitle}</p>

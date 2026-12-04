@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { getPortal, type Portal, type Receipt } from "@/api";
-import { Banner, Blank, Loading } from "@/ui";
+import { dateTime } from "@/format";
+import { Banner, Blank, Loading, Logo } from "@/ui";
 
 export function openDelivery(portal: Portal) {
   const latest = portal.deliveries?.[0];
@@ -31,9 +34,54 @@ export function PortalPage({
     });
   }, [token]);
 
+  const path = useRouterState({ select: (st) => st.location.pathname });
+  const portal = state.kind === "ok" ? state.portal : undefined;
+  const signed = !!portal?.signature;
+  const home = signed ? "/p/$token/acompanhar" : "/p/$token";
+  const section = path.split("/")[3] ?? "";
+  const atHome = ["", "acompanhar", "historico"].includes(section);
+
   return (
-    <div className="product">
-      <main className="pro-main">
+    <div className="product client-product">
+      <header className="client-header">
+        <div className="client-brand">
+          {portal ? (
+            <>
+              <strong>
+                {portal.content.professional.company || portal.content.professional.name}
+              </strong>
+              <small>
+                <ShieldCheck size={14} />
+                Link seguro do seu projeto
+              </small>
+            </>
+          ) : (
+            <Logo />
+          )}
+        </div>
+        {portal && (
+          <nav aria-label="Seções do projeto" className="client-nav">
+            <Link to="/p/$token" params={{ token }} activeOptions={{ exact: true }}>
+              Proposta
+            </Link>
+            {signed && (
+              <Link to="/p/$token/acompanhar" params={{ token }}>
+                Andamento
+              </Link>
+            )}
+            <Link to="/p/$token/historico" params={{ token }}>
+              Histórico
+            </Link>
+          </nav>
+        )}
+      </header>
+      <main className="client-main">
+        {portal && !atHome && (
+          <Link to={home} params={{ token }} className="back-link">
+            <ArrowLeft size={16} />
+            Voltar ao projeto
+          </Link>
+        )}
         {state.kind === "loading" && <Loading />}
         {state.kind === "invalid" && (
           <Blank
@@ -46,23 +94,40 @@ export function PortalPage({
             Tente novamente em instantes.
           </Banner>
         )}
-        {state.kind === "ok" && children(state.portal)}
+        {portal && children(portal)}
       </main>
+      <footer className="client-footer">
+        <span>Seu projeto. Seus combinados. Tudo aqui.</span>
+        <a href="/" className="client-footer-brand">
+          Feito com <Logo />
+        </a>
+      </footer>
     </div>
   );
 }
 
 export function ReceiptCard({ receipt }: { receipt: Receipt }) {
   return (
-    <section className="surface">
+    <section className="surface receipt-card">
       <h2>Recibo demonstrativo</h2>
-      <p>
-        Assinado por {receipt.name} · {receipt.email}
-      </p>
-      <p>
-        Versão {receipt.version} · {new Date(receipt.signedAt).toLocaleString("pt-BR")}
-      </p>
-      <p className="small">Código da versão: {receipt.hash}</p>
+      <dl>
+        <div>
+          <dt>Assinado por</dt>
+          <dd>
+            {receipt.name} · {receipt.email}
+          </dd>
+        </div>
+        <div>
+          <dt>Versão</dt>
+          <dd>
+            {receipt.version} · {dateTime(receipt.signedAt)}
+          </dd>
+        </div>
+        <div>
+          <dt>Código da versão</dt>
+          <dd className="receipt-hash">{receipt.hash}</dd>
+        </div>
+      </dl>
       <p className="small">Recibo demonstrativo, sem validade de assinatura certificada.</p>
     </section>
   );

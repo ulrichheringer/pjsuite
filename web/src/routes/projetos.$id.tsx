@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+
 import {
   getProject,
   listClients,
@@ -11,7 +11,7 @@ import {
   type ProjectInput,
 } from "@/api";
 import { ProjectFields } from "@/project-fields";
-import { Banner, Button, Loading } from "@/ui";
+import { Banner, Button, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/projetos/$id")({ component: EditProjectPage });
 
@@ -44,17 +44,15 @@ function EditProjectPage() {
 
   if (!project || !form) {
     return (
-      <div className="product">
-        <main className="pro-main">
-          {failed ? (
-            <Banner title="Não foi possível carregar o projeto." tone="danger">
-              Tente novamente em instantes.
-            </Banner>
-          ) : (
-            <Loading />
-          )}
-        </main>
-      </div>
+      <>
+        {failed ? (
+          <Banner title="Não foi possível carregar o projeto." tone="danger">
+            Tente novamente em instantes.
+          </Banner>
+        ) : (
+          <Loading />
+        )}
+      </>
     );
   }
 
@@ -72,58 +70,48 @@ function EditProjectPage() {
   }
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Detalhes do projeto</h1>
-            <p>Dê contexto agora. Etapas, prazos e pagamentos ganham forma na montagem.</p>
+    <>
+      <PageHeading
+        eyebrow="ACORDO"
+        title="Detalhes do projeto"
+        description="Dê contexto agora. Etapas, prazos e pagamentos ganham forma na montagem."
+      />
+      {project.status === "signed" && (
+        <Button asChild>
+          <Link to="/projetos/$id/execucao" params={{ id }}>
+            Acompanhar execução
+          </Link>
+        </Button>
+      )}
+      {failed && (
+        <Banner title="Não foi possível concluir." tone="danger">
+          Seus dados foram mantidos. Confira os campos e tente novamente.
+        </Banner>
+      )}
+      {project.archived && (
+        <Banner title="Projeto arquivado." tone="info">
+          Projetos arquivados ficam somente para consulta.
+        </Banner>
+      )}
+      <form className="form-surface project-start-form" onSubmit={submit} noValidate>
+        <ProjectFields
+          value={form}
+          errors={errors}
+          clients={clients}
+          disabled={project.archived}
+          onChange={setForm}
+        />
+        <Banner title="Alterações comerciais geram uma nova versão.">
+          Contratos já assinados permanecem preservados.
+        </Banner>
+        {!project.archived && (
+          <div className="form-actions">
+            <Button type="submit" disabled={pending}>
+              {pending ? "Salvando…" : "Salvar alterações"}
+            </Button>
           </div>
-          <Button asChild variant="outline">
-            <Link to="/projetos">
-              <ArrowLeft />
-              Voltar para projetos
-            </Link>
-          </Button>
-        </header>
-        {project.status === "signed" && (
-          <Button asChild>
-            <Link to="/projetos/$id/execucao" params={{ id }}>
-              Acompanhar execução
-            </Link>
-          </Button>
         )}
-        {failed && (
-          <Banner title="Não foi possível concluir." tone="danger">
-            Seus dados foram mantidos. Confira os campos e tente novamente.
-          </Banner>
-        )}
-        {project.archived && (
-          <Banner title="Projeto arquivado." tone="info">
-            Projetos arquivados ficam somente para consulta.
-          </Banner>
-        )}
-        <form className="form-surface project-start-form" onSubmit={submit} noValidate>
-          <ProjectFields
-            value={form}
-            errors={errors}
-            clients={clients}
-            disabled={project.archived}
-            onChange={setForm}
-          />
-          <Banner title="Alterações comerciais geram uma nova versão.">
-            Contratos já assinados permanecem preservados.
-          </Banner>
-          {!project.archived && (
-            <div className="form-actions">
-              <Button type="submit" disabled={pending}>
-                {pending ? "Salvando…" : "Salvar alterações"}
-              </Button>
-            </div>
-          )}
-        </form>
-      </main>
-    </div>
+      </form>
+    </>
   );
 }

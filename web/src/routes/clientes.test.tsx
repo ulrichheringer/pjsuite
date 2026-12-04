@@ -146,7 +146,7 @@ test("leaving with unsaved changes asks for confirmation", async () => {
   mockFetch(() => jsonResponse(200, ana));
   const router = renderAt("/clientes/1");
   const user = userEvent.setup();
-  await user.type(await screen.findByLabelText("Telefone"), "9");
+  await user.type(await screen.findByLabelText("Empresa"), "x");
   await user.click(screen.getByRole("link", { name: /Voltar para clientes/ }));
   expect(await screen.findByRole("alertdialog")).toHaveTextContent("Sair sem salvar?");
   await user.click(screen.getByRole("button", { name: "Continuar editando" }));
