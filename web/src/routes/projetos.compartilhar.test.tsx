@@ -85,9 +85,9 @@ test("a viewed link shows Visto and the latest client request", async () => {
   renderAt("/projetos/5/compartilhar");
 
   expect(await screen.findByText("Alteração solicitada")).toBeVisible();
-  expect(within(screen.getByRole("main")).getByRole("listitem")).toHaveTextContent(
-    "Visto pelo cliente",
-  );
+  expect(
+    within(screen.getByRole("list", { name: "Linha do tempo" })).getByRole("listitem"),
+  ).toHaveTextContent("Visto pelo cliente");
   expect(screen.getByText("Trocar prazo")).toBeVisible();
 });
 

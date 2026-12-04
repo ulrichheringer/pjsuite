@@ -47,7 +47,6 @@ function CompletionPage() {
             Voltar à entrega
           </Link>
         }
-        eyebrow="ACOMPANHAMENTO"
         title="Concluir projeto"
       >
         {deliveries && <Badge>{deliveryPhaseLabels[deliveries.phase]}</Badge>}

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { jsonResponse, mockFetch, renderAt } from "@/test-utils";
 
@@ -52,7 +52,9 @@ test("client history lists the shared events with author and date", async () => 
   );
   renderAt("/p/TOK/historico");
 
-  const items = await screen.findAllByRole("listitem");
+  const items = within(await screen.findByRole("list", { name: "Linha do tempo" })).getAllByRole(
+    "listitem",
+  );
   expect(items).toHaveLength(2);
   expect(items[0]).toHaveTextContent("Contrato v1 assinado");
   expect(items[0]).toHaveTextContent("Ana Lima");
@@ -66,7 +68,7 @@ test("client history shows the empty state without shared events", async () => {
   renderAt("/p/TOK/historico");
 
   expect(await screen.findByText("Nenhum evento compartilhado ainda.")).toBeVisible();
-  expect(screen.queryByRole("listitem")).toBeNull();
+  expect(screen.queryByRole("list", { name: "Linha do tempo" })).toBeNull();
 });
 
 test("client history shows an error banner when loading fails", async () => {

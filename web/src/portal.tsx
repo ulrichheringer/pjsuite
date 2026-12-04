@@ -3,7 +3,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { getPortal, type Portal, type Receipt } from "@/api";
 import { dateTime } from "@/format";
-import { Banner, Blank, Loading, Logo } from "@/ui";
+import { Banner, Blank, Journey, Loading, Logo } from "@/ui";
+import { portalJourney } from "@/journey";
 
 export function openDelivery(portal: Portal) {
   const latest = portal.deliveries?.[0];
@@ -81,6 +82,9 @@ export function PortalPage({
             <ArrowLeft size={16} />
             Voltar ao projeto
           </Link>
+        )}
+        {portal && (
+          <Journey label="Etapa do projeto" steps={portalJourney(portal, section === "assinar")} />
         )}
         {state.kind === "loading" && <Loading />}
         {state.kind === "invalid" && (

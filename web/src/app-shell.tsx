@@ -1,7 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bell, ChevronRight, Folder, House, Settings, Users } from "lucide-react";
-import { getNotifications, getProfile, getProject, projectStatusLabels, type Project } from "@/api";
+import {
+  getDeliveries,
+  getNotifications,
+  getProfile,
+  getProject,
+  type Deliveries,
+  type Project,
+} from "@/api";
+import { projectJourney } from "@/journey";
 import {
   Sidebar,
   SidebarContent,
@@ -14,7 +22,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Avatar, Button, Logo } from "@/ui";
+import { Avatar, Button, Journey, Logo } from "@/ui";
 
 type Shell = { unread: number; setUnread: (unread: number) => void; name: string };
 
@@ -58,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [name, setName] = useState("");
   const projectId = /^\/projetos\/(\d+)/.exec(path)?.[1];
   const [project, setProject] = useState<Project>();
+  const [deliveries, setDeliveries] = useState<Deliveries>();
 
   useEffect(() => {
     getProfile().then((outcome) => {
@@ -74,8 +83,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!projectId) return setProject(undefined);
-    getProject(projectId).then((outcome) => {
-      if (outcome.kind === "ok") setProject(outcome.value);
+    getProject(projectId).then(async (outcome) => {
+      if (outcome.kind !== "ok") return;
+      setProject(outcome.value);
+      const list = outcome.value.status === "signed" ? await getDeliveries(projectId) : undefined;
+      setDeliveries(list?.kind === "ok" ? list.value : undefined);
     });
   }, [projectId, path]);
 
@@ -109,14 +121,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-            <div className="sidebar-bottom-note">
-              <span className="eyebrow">DO ACORDO À ENTREGA</span>
-              <p>
-                Mais clareza.
-                <br />
-                Mais espaço para criar.
-              </p>
-            </div>
           </SidebarContent>
           <SidebarFooter>
             <Button asChild variant="ghost" className="profile-nav">
@@ -134,13 +138,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="pro-body">
           <Topbar path={path} project={project} unread={unread} />
           <main className="pro-main">
-            {projectId && <ProjectTabs id={projectId} project={project} path={path} />}
+            {projectId && (
+              <ProjectTabs id={projectId} project={project} deliveries={deliveries} path={path} />
+            )}
             {children}
           </main>
-          <footer className="pro-footer">
-            <span>PJ Suite · O trabalho criativo, bem cuidado.</span>
-            <small>Seu espaço de trabalho</small>
-          </footer>
         </div>
       </SidebarProvider>
     </ShellContext.Provider>
@@ -208,9 +210,24 @@ const projectTabs = [
   { to: "/projetos/$id/historico", label: "Histórico", match: "historico" },
 ] as const;
 
-function ProjectTabs({ id, project, path }: { id: string; project?: Project; path: string }) {
+function ProjectTabs({
+  id,
+  project,
+  deliveries,
+  path,
+}: {
+  id: string;
+  project?: Project;
+  deliveries?: Deliveries;
+  path: string;
+}) {
   const current = path.split("/")[3] ?? "";
   const active = current === "conclusao" ? "entrega" : current;
+  useEffect(() => {
+    document
+      .querySelector('.project-tabs-nav [data-active="true"]')
+      ?.scrollIntoView?.({ block: "nearest", inline: "center" });
+  }, [active]);
   return (
     <div className="project-context">
       <div className="project-context-head">
@@ -221,10 +238,9 @@ function ProjectTabs({ id, project, path }: { id: string; project?: Project; pat
           <strong>{project?.name ?? "Projeto"}</strong>
           <small>{project ? `${project.clientName} · ${project.area}` : "Carregando…"}</small>
         </div>
+        {project?.archived && <span className="project-context-status">Arquivado</span>}
         {project && (
-          <span className="project-context-status">
-            {project.archived ? "Arquivado" : projectStatusLabels[project.status]}
-          </span>
+          <Journey label="Etapa do projeto" steps={projectJourney(project, deliveries)} />
         )}
       </div>
       <nav className="project-tabs-nav" aria-label="Seções do projeto">

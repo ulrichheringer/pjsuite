@@ -27,7 +27,6 @@ function HistoryPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACOMPANHAMENTO"
         title="Histórico do projeto"
         description="Versões, decisões e entregas, com autoria e data."
       />

@@ -187,7 +187,6 @@ function BuilderPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACORDO"
         title="Montagem do projeto"
         description="Monte uma estrutura que acompanha o seu jeito de trabalhar."
       />

@@ -63,7 +63,6 @@ function ExecutionPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACOMPANHAMENTO"
         title="Execução"
         description="Marque tarefas, avance cada etapa e guarde os arquivos de trabalho."
       >
@@ -199,21 +198,26 @@ function StageCard({
         ))}
       </ul>
       <form className="task-add" onSubmit={submitTask}>
+        <Plus size={16} aria-hidden />
         <Input
           aria-label={`Nova tarefa em ${stage.name}`}
-          placeholder="Nova tarefa"
+          placeholder="Adicionar tarefa"
           required
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <Button type="submit" variant="outline">
-          <Plus />
-          Adicionar tarefa
-        </Button>
+        {title.trim() && (
+          <Button type="submit" size="sm">
+            Adicionar tarefa
+          </Button>
+        )}
       </form>
-      <div className="stage-card-label">
-        <span>Arquivos de trabalho</span>
-      </div>
+      {!!stage.files.length && (
+        <div className="stage-card-label">
+          <span>Arquivos de trabalho</span>
+          <small>{stage.files.length}</small>
+        </div>
+      )}
       {stage.files.map((file) => (
         <FileRow
           key={file.id}

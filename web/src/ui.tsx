@@ -208,6 +208,50 @@ export function Badge({ children }: { children: string }) {
     </span>
   );
 }
+export type JourneyStep = { label: string; state: "done" | "current" | "alert" | "upcoming" };
+export function Journey({
+  steps,
+  label,
+  compact = false,
+}: {
+  steps: JourneyStep[];
+  label: string;
+  compact?: boolean;
+}) {
+  const current = steps.find((step) => step.state === "current" || step.state === "alert");
+  if (compact) {
+    return (
+      <div
+        className="journey-compact"
+        role="img"
+        aria-label={`${label}: ${current?.label ?? steps.at(-1)?.label}`}
+      >
+        <span>
+          {steps.map((step) => (
+            <i key={step.label} data-state={step.state} />
+          ))}
+        </span>
+        <small>{current?.label ?? "Concluído"}</small>
+      </div>
+    );
+  }
+  return (
+    <ol className="journey" aria-label={label}>
+      {steps.map((step, i) => (
+        <li
+          key={step.label}
+          data-state={step.state}
+          aria-current={step === current ? "step" : undefined}
+        >
+          <span className="journey-mark">
+            {step.state === "done" ? <Check size={12} /> : i + 1}
+          </span>
+          {step.label}
+        </li>
+      ))}
+    </ol>
+  );
+}
 export function Banner({
   title,
   children,
@@ -371,7 +415,7 @@ export function UploadBox({
 }
 export function Timeline({ events }: { events: { title: string; author: string; at: string }[] }) {
   return (
-    <ol className="timeline">
+    <ol className="timeline" aria-label="Linha do tempo">
       {events.map((event, i) => (
         <li key={`${i}-${event.at}`}>
           <span className="timeline-node" />

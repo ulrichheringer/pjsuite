@@ -92,7 +92,6 @@ function DeliveryPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACOMPANHAMENTO"
         title={revising ? "Publicar revisão" : "Publicar entrega"}
         description="Envie o material final com uma mensagem para o cliente."
       >

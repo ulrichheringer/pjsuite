@@ -23,29 +23,11 @@ import {
   type Project,
 } from "@/api";
 import { useShell } from "@/app-shell";
+import { nextStep } from "@/journey";
 import { dateTime } from "@/format";
 import { Badge, Banner, Button, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/inicio")({ component: HomePage });
-
-type Next = {
-  label: string;
-  to:
-    | "/projetos/$id/montagem"
-    | "/projetos/$id/compartilhar"
-    | "/projetos/$id/historico"
-    | "/projetos/$id/execucao";
-};
-
-const nextStep: Record<Project["status"], Next> = {
-  draft: { label: "Continuar montagem", to: "/projetos/$id/montagem" },
-  final: { label: "Enviar ao cliente", to: "/projetos/$id/compartilhar" },
-  sent: { label: "Aguardando o cliente", to: "/projetos/$id/compartilhar" },
-  viewed: { label: "Cliente visualizou", to: "/projetos/$id/compartilhar" },
-  changes_requested: { label: "Revisar pedido de alteração", to: "/projetos/$id/historico" },
-  refused: { label: "Ver motivo da recusa", to: "/projetos/$id/historico" },
-  signed: { label: "Acompanhar execução", to: "/projetos/$id/execucao" },
-};
 
 const needsYou: Project["status"][] = ["changes_requested", "refused", "draft", "final"];
 const waiting: Project["status"][] = ["sent", "viewed"];
@@ -102,7 +84,6 @@ function HomePage() {
       <PageHeading
         eyebrow={today().toUpperCase()}
         title={first ? `${greeting()}, ${first}.` : `${greeting()}.`}
-        description="Um resumo do que está em andamento e do que pede a sua atenção."
       >
         <Button asChild variant="outline">
           <Link to="/clientes/novo">

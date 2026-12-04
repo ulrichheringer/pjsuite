@@ -76,7 +76,6 @@ function VisibilityPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACORDO"
         title="O cliente vê o que faz sentido."
         description="Ligue ou desligue os blocos e confira a prévia ao lado."
       />

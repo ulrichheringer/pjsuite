@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 
 import {
   getProject,
@@ -72,17 +73,18 @@ function EditProjectPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACORDO"
         title="Detalhes do projeto"
         description="Dê contexto agora. Etapas, prazos e pagamentos ganham forma na montagem."
-      />
-      {project.status === "signed" && (
-        <Button asChild>
-          <Link to="/projetos/$id/execucao" params={{ id }}>
-            Acompanhar execução
-          </Link>
-        </Button>
-      )}
+      >
+        {project.status === "signed" && (
+          <Button asChild>
+            <Link to="/projetos/$id/execucao" params={{ id }}>
+              Acompanhar execução
+              <ArrowRight />
+            </Link>
+          </Button>
+        )}
+      </PageHeading>
       {failed && (
         <Banner title="Não foi possível concluir." tone="danger">
           Seus dados foram mantidos. Confira os campos e tente novamente.

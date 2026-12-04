@@ -81,7 +81,6 @@ function SharePage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACORDO"
         title="Compartilhar com o cliente"
         description="Um link seguro para o cliente revisar, assinar e acompanhar, sem criar conta."
       />

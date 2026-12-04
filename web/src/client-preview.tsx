@@ -9,7 +9,7 @@ const sizeText = (bytes: number) =>
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     : `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 
-export function ClientPreview({ view }: { view: ClientView }) {
+export function ClientPreview({ view, brand = true }: { view: ClientView; brand?: boolean }) {
   const blocks: ReactNode[] = [];
   if (view.scope) {
     blocks.push(
@@ -56,17 +56,22 @@ export function ClientPreview({ view }: { view: ClientView }) {
       </Section>,
     );
   }
-  if (view.price) {
+  const price = view.price;
+  if (price) {
     blocks.push(
       <Section key="price" label="Investimento">
-        <div className="price">{money.format(view.price.priceCents / 100)}</div>
+        <div className="price">{money.format(price.priceCents / 100)}</div>
         <div className="client-payment-plan">
-          {view.price.payments.map((payment, i) => (
+          {price.payments.map((payment, i) => (
             <p key={i}>
-              <strong>
-                {payment.percent}% · {paymentKindLabels[payment.kind]}
-              </strong>
-              <span>{payment.due}</span>
+              <span>
+                <strong>{paymentKindLabels[payment.kind]}</strong>
+                <small>{payment.due}</small>
+              </span>
+              <span className="payment-amount">
+                <strong>{money.format((price.priceCents * payment.percent) / 10000)}</strong>
+                <small>{payment.percent}%</small>
+              </span>
             </p>
           ))}
         </div>
@@ -85,9 +90,11 @@ export function ClientPreview({ view }: { view: ClientView }) {
   return (
     <>
       <div className="client-project-intro">
-        <span className="eyebrow">
-          {(view.professional.company || view.professional.name).toUpperCase()}
-        </span>
+        {brand && (
+          <span className="eyebrow">
+            {(view.professional.company || view.professional.name).toUpperCase()}
+          </span>
+        )}
         <h1>{view.project}</h1>
         <dl className="client-byline">
           <div>

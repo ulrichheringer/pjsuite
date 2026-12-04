@@ -13,7 +13,7 @@ function ReviewPage() {
       {(portal) => (
         <div className="client-content-grid">
           <div className="client-preview-body">
-            <ClientPreview view={portal.content} />
+            <ClientPreview view={portal.content} brand={false} />
           </div>
           <aside className="surface client-decision">
             {portal.signature ? (

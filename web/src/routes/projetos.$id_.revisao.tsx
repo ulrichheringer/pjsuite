@@ -77,7 +77,6 @@ function RevisionPage() {
   return (
     <>
       <PageHeading
-        eyebrow="ACORDO"
         title="Um ajuste antes do sim."
         description="Revise o que o cliente vai receber antes de finalizar o contrato."
       />

@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, Briefcase, Copy, MoreHorizontal, Plus, Search } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Briefcase,
+  Copy,
+  MoreHorizontal,
+  Plus,
+  Search,
+} from "lucide-react";
 import {
   archiveProject,
   duplicateProject,
   listClients,
   listProjects,
-  projectStatusLabels,
   type Client,
   type FieldErrors,
   type Project,
@@ -31,7 +38,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ClientSelect } from "@/project-fields";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge, Banner, Blank, Button, Field, Loading } from "@/ui";
+import { Banner, Blank, Button, Field, Journey, Loading } from "@/ui";
+import { nextStep, projectJourney } from "@/journey";
 
 export const Route = createFileRoute("/projetos/")({ component: ProjectsPage });
 
@@ -165,8 +173,16 @@ function ProjectsPage() {
                     <ArrowUpRight className="project-arrow" />
                   </Link>
                   <p>{p.clientName}</p>
+                  <Journey compact label="Etapa do projeto" steps={projectJourney(p)} />
                   <footer>
-                    <Badge>{projectStatusLabels[p.status]}</Badge>
+                    <Link
+                      to={nextStep[p.status].to}
+                      params={{ id: String(p.id) }}
+                      className="home-row-next"
+                    >
+                      {nextStep[p.status].label}
+                      <ArrowRight size={15} />
+                    </Link>
                     {p.reference && <span>{p.reference}</span>}
                   </footer>
                 </article>

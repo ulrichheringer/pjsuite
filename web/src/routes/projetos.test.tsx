@@ -36,7 +36,7 @@ test("lists active projects, then archived ones under the tab", async () => {
   renderAt("/projetos");
   expect(await screen.findByText("Ensaio de marca")).toBeInTheDocument();
   expect(screen.getByText("Ana Lima")).toBeInTheDocument();
-  expect(screen.getAllByText("Rascunho")).toHaveLength(2);
+  expect(screen.getAllByText("Continuar montagem")).toHaveLength(2);
   expect(screen.queryByText("Álbum antigo")).not.toBeInTheDocument();
 
   await userEvent.setup().click(screen.getByRole("tab", { name: /Arquivados/ }));

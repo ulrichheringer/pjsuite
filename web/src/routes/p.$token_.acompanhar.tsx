@@ -35,7 +35,7 @@ function ProgressPage() {
                         <span style={{ width: `${(done / total) * 100}%` }} />
                       </span>
                     </div>
-                    <ul className="phase-list client-phases progress-list">
+                    <ul className="phase-list client-phases progress-list" aria-label="Etapas">
                       {portal.progress?.map((stage, i) => (
                         <li key={stage.name}>
                           <span className={`phase-number ${stage.status === "done" ? "done" : ""}`}>
