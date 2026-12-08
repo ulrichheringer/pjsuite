@@ -10,7 +10,7 @@ import {
   type Payment,
 } from "@/api";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { money } from "@/format";
+import { amountMask, amountText, money, parseAmount } from "@/format";
 import { Slider } from "@/components/ui/slider";
 import { Banner, Button, Field, Section } from "@/ui";
 
@@ -29,14 +29,6 @@ const presets: Record<string, Payment[]> = {
   "À vista": [
     { kind: "unico", percent: 100, trigger: "assinatura", due: "Na assinatura do contrato" },
   ],
-};
-
-const centsText = (cents: number) =>
-  cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2).replace(".", ",");
-
-const parseCents = (text: string) => {
-  const cents = Math.round(Number(text.replace(",", ".")) * 100);
-  return Number.isNaN(cents) ? undefined : cents;
 };
 
 const maxRows = 12;
@@ -69,12 +61,12 @@ export function PaymentPlan({ projectId, readOnly }: { projectId: string; readOn
     getPayments(projectId).then((outcome) => {
       if (outcome.kind === "unauthorized") return navigate({ to: "/entrar" });
       if (outcome.kind !== "ok") return setLoadFailed(true);
-      setPriceText(centsText(outcome.value.priceCents));
+      setPriceText(amountText(outcome.value.priceCents));
       setRows(outcome.value.payments.map((payment) => ({ ...payment, key: nextKey.current++ })));
     });
   }, [projectId, navigate]);
 
-  const parsedPrice = parseCents(priceText);
+  const parsedPrice = parseAmount(priceText);
   const priceCents = parsedPrice ?? 0;
   const distributed = rows.reduce((sum, row) => sum + row.percent, 0);
   const values = amounts(priceCents, rows);
@@ -120,12 +112,15 @@ export function PaymentPlan({ projectId, readOnly }: { projectId: string; readOn
       <div className="payment-head">
         <Field
           label="Valor total do projeto (R$)"
+          prefix="R$"
+          inputMode="decimal"
+          mask={amountMask}
           value={priceText}
           error={errors.priceCents}
           disabled={readOnly}
           onChange={(text) => {
             setSaved(false);
-            setPriceText(text.replace(/[^\d,]/g, ""));
+            setPriceText(text);
           }}
         />
         {!readOnly && (
@@ -242,20 +237,6 @@ export function PaymentPlan({ projectId, readOnly }: { projectId: string; readOn
           </article>
         ))}
       </div>
-      {!readOnly && (
-        <Button
-          variant="outline"
-          disabled={rows.length >= maxRows}
-          onClick={() =>
-            edit([
-              ...rows,
-              { key: nextKey.current++, kind: "parcela", percent: 0, trigger: "etapa", due: "" },
-            ])
-          }
-        >
-          <Plus size={16} /> Adicionar pagamento
-        </Button>
-      )}
       {errors.payments && (
         <span className="field-error">
           <AlertCircle size={14} />
@@ -263,9 +244,23 @@ export function PaymentPlan({ projectId, readOnly }: { projectId: string; readOn
         </span>
       )}
       {!readOnly && (
-        <Button className="full" disabled={pending} onClick={save}>
-          {pending ? "Salvando…" : "Salvar plano"}
-        </Button>
+        <div className="payment-actions">
+          <Button
+            variant="outline"
+            disabled={rows.length >= maxRows}
+            onClick={() =>
+              edit([
+                ...rows,
+                { key: nextKey.current++, kind: "parcela", percent: 0, trigger: "etapa", due: "" },
+              ])
+            }
+          >
+            <Plus size={16} /> Adicionar pagamento
+          </Button>
+          <Button disabled={pending} onClick={save}>
+            {pending ? "Salvando…" : "Salvar plano"}
+          </Button>
+        </div>
       )}
       <p className="small payment-note">
         O PJ Suite organiza o combinado. A cobrança continua acontecendo diretamente entre você e o

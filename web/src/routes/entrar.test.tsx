@@ -11,11 +11,11 @@ async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Entrar" }));
 }
 
-test("login success goes to /", async () => {
+test("login success goes to /inicio", async () => {
   const fetchSpy = mockFetch(() => jsonResponse(204));
   const router = renderAt("/entrar");
   await fillAndSubmit(userEvent.setup());
-  await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/inicio"));
   expect(fetchSpy.mock.calls[0][0]).toBe("/api/login");
 });
 

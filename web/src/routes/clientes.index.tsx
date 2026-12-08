@@ -103,187 +103,185 @@ function ClientsPage() {
     );
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Clientes</h1>
-            <p>Boas relações começam com os detalhes certos.</p>
-          </div>
-          <Button asChild>
-            <Link to="/clientes/novo">
-              <Plus />
-              Novo cliente
-            </Link>
-          </Button>
-        </header>
-        {failed ? (
-          <Banner title="Não foi possível carregar os clientes." tone="danger">
-            Tente novamente em instantes.
-          </Banner>
-        ) : !active ? (
-          <Loading />
-        ) : !active.length && !archived.length ? (
-          <Blank
-            title="Nenhum cliente ainda."
-            description="Cadastre o primeiro cliente para começar."
-            action="Novo cliente"
-            onClick={() => navigate({ to: "/clientes/novo" })}
-          />
-        ) : (
-          <>
-            {actionFailure && (
-              <Banner title={actionFailure} tone="danger">
-                Nada foi alterado. Tente novamente.
-              </Banner>
-            )}
-            <div className="list-toolbar">
-              <Tabs
-                value={tab}
-                onValueChange={(value) => setTab(value === "archived" ? "archived" : "active")}
-              >
-                <TabsList variant="line">
-                  <TabsTrigger value="active">
-                    Ativos <span className="tab-count">{active.length}</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="archived">
-                    Arquivados <span className="tab-count">{archived.length}</span>
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-              <div className="search-field">
-                <Search size={18} />
-                <input
-                  aria-label="Buscar cliente"
-                  placeholder="Buscar por nome, e-mail ou empresa"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
+    <>
+      <header className="page-heading">
+        <div>
+          <span className="eyebrow">ESPAÇO DE TRABALHO</span>
+          <h1>Clientes</h1>
+          <p>Boas relações começam com os detalhes certos.</p>
+        </div>
+        <Button asChild>
+          <Link to="/clientes/novo">
+            <Plus />
+            Novo cliente
+          </Link>
+        </Button>
+      </header>
+      {failed ? (
+        <Banner title="Não foi possível carregar os clientes." tone="danger">
+          Tente novamente em instantes.
+        </Banner>
+      ) : !active ? (
+        <Loading />
+      ) : !active.length && !archived.length ? (
+        <Blank
+          title="Nenhum cliente ainda."
+          description="Cadastre o primeiro cliente para começar."
+          action="Novo cliente"
+          onClick={() => navigate({ to: "/clientes/novo" })}
+        />
+      ) : (
+        <>
+          {actionFailure && (
+            <Banner title={actionFailure} tone="danger">
+              Nada foi alterado. Tente novamente.
+            </Banner>
+          )}
+          <div className="list-toolbar">
+            <Tabs
+              value={tab}
+              onValueChange={(value) => setTab(value === "archived" ? "archived" : "active")}
+            >
+              <TabsList variant="line">
+                <TabsTrigger value="active">
+                  Ativos <span className="tab-count">{active.length}</span>
+                </TabsTrigger>
+                <TabsTrigger value="archived">
+                  Arquivados <span className="tab-count">{archived.length}</span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <div className="search-field">
+              <Search size={18} />
+              <input
+                aria-label="Buscar cliente"
+                placeholder="Buscar por nome, e-mail ou empresa"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
             </div>
-            {tab === "active" ? (
-              <div className="client-board">
-                {stages.map((stage, index) => {
-                  const next = stages[index + 1];
-                  const inStage = matches(active).filter((c) => c.stage === stage.value);
-                  return (
-                    <section className="client-column" key={stage.value} aria-label={stage.label}>
-                      <header>
-                        <div>
-                          <span className={`stage-dot ${stage.dot}`} />
-                          <strong>{stage.label}</strong>
-                        </div>
-                        <span>{inStage.length}</span>
-                      </header>
-                      <div className="client-column-body">
-                        {inStage.map((c) => (
-                          <article className="client-card" key={c.id}>
-                            <div className="client-card-head">
-                              <div className="person">
-                                <Avatar name={c.name} />
-                                <div>
-                                  <strong>{c.name}</strong>
-                                  <small>{c.email || c.company}</small>
-                                </div>
-                              </div>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={`Ações de ${c.name}`}
-                                  >
-                                    <MoreHorizontal />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      navigate({
-                                        to: "/clientes/$id",
-                                        params: { id: String(c.id) },
-                                      })
-                                    }
-                                  >
-                                    Editar cliente
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => setToArchive(c)}>
-                                    Arquivar cliente
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
-                            {next && (
-                              <Button
-                                variant="ghost"
-                                className="advance-client"
-                                onClick={() => move(c, next.value)}
-                              >
-                                Mover para {next.label.toLowerCase()}
-                                <ArrowRight size={15} />
-                              </Button>
-                            )}
-                          </article>
-                        ))}
-                        {!inStage.length && (
-                          <div className="client-column-empty">Nenhum cliente nesta etapa.</div>
-                        )}
+          </div>
+          {tab === "active" ? (
+            <div className="client-board">
+              {stages.map((stage, index) => {
+                const next = stages[index + 1];
+                const inStage = matches(active).filter((c) => c.stage === stage.value);
+                return (
+                  <section className="client-column" key={stage.value} aria-label={stage.label}>
+                    <header>
+                      <div>
+                        <span className={`stage-dot ${stage.dot}`} />
+                        <strong>{stage.label}</strong>
                       </div>
-                    </section>
-                  );
-                })}
-              </div>
-            ) : matches(archived).length ? (
-              <div className="client-board">
-                {matches(archived).map((c) => (
-                  <article className="client-card" key={c.id}>
-                    <div className="client-card-head">
-                      <div className="person">
-                        <Avatar name={c.name} />
-                        <div>
-                          <strong>{c.name}</strong>
-                          <small>{c.email || c.company}</small>
-                        </div>
+                      <span>{inStage.length}</span>
+                    </header>
+                    <div className="client-column-body">
+                      {inStage.map((c) => (
+                        <article className="client-card" key={c.id}>
+                          <div className="client-card-head">
+                            <div className="person">
+                              <Avatar name={c.name} />
+                              <div>
+                                <strong>{c.name}</strong>
+                                <small>{c.email || c.company}</small>
+                              </div>
+                            </div>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Ações de ${c.name}`}
+                                >
+                                  <MoreHorizontal />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent>
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    navigate({
+                                      to: "/clientes/$id",
+                                      params: { id: String(c.id) },
+                                    })
+                                  }
+                                >
+                                  Editar cliente
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setToArchive(c)}>
+                                  Arquivar cliente
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                          {next && (
+                            <Button
+                              variant="ghost"
+                              className="advance-client"
+                              onClick={() => move(c, next.value)}
+                            >
+                              Mover para {next.label.toLowerCase()}
+                              <ArrowRight size={15} />
+                            </Button>
+                          )}
+                        </article>
+                      ))}
+                      {!inStage.length && (
+                        <div className="client-column-empty">Nenhum cliente nesta etapa.</div>
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          ) : matches(archived).length ? (
+            <div className="client-board">
+              {matches(archived).map((c) => (
+                <article className="client-card" key={c.id}>
+                  <div className="client-card-head">
+                    <div className="person">
+                      <Avatar name={c.name} />
+                      <div>
+                        <strong>{c.name}</strong>
+                        <small>{c.email || c.company}</small>
                       </div>
                     </div>
-                    <Button variant="ghost" className="advance-client" onClick={() => restore(c)}>
-                      Restaurar
-                    </Button>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <Blank
-                title={
-                  archived.length ? "Nenhum resultado para a busca." : "Nenhum cliente arquivado."
-                }
-                description={
-                  archived.length
-                    ? "Tente outro nome, e-mail ou empresa."
-                    : "Clientes arquivados aparecem aqui e podem ser restaurados."
-                }
-              />
-            )}
-          </>
-        )}
-        <AlertDialog open={!!toArchive} onOpenChange={(open) => !open && setToArchive(undefined)}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Arquivar {toArchive?.name}?</AlertDialogTitle>
-              <AlertDialogDescription>
-                O histórico é mantido e você pode restaurar o cliente a qualquer momento.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={() => toArchive && archive(toArchive)}>
-                Arquivar
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </main>
-    </div>
+                  </div>
+                  <Button variant="ghost" className="advance-client" onClick={() => restore(c)}>
+                    Restaurar
+                  </Button>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <Blank
+              title={
+                archived.length ? "Nenhum resultado para a busca." : "Nenhum cliente arquivado."
+              }
+              description={
+                archived.length
+                  ? "Tente outro nome, e-mail ou empresa."
+                  : "Clientes arquivados aparecem aqui e podem ser restaurados."
+              }
+            />
+          )}
+        </>
+      )}
+      <AlertDialog open={!!toArchive} onOpenChange={(open) => !open && setToArchive(undefined)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Arquivar {toArchive?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O histórico é mantido e você pode restaurar o cliente a qualquer momento.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => toArchive && archive(toArchive)}>
+              Arquivar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

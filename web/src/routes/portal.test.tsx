@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { jsonResponse, mockFetch, renderAt } from "@/test-utils";
@@ -50,7 +50,7 @@ test("review screen renders the visible blocks and the decision actions", async 
   expect(await screen.findByRole("heading", { name: "Ensaio de marca" })).toBeVisible();
   expect(screen.getByText("Retratos em estúdio")).toBeVisible();
   expect(screen.getByText("Descoberta")).toBeVisible();
-  expect(screen.getByText(/R\$\s*1\.500,00/)).toBeVisible();
+  expect(screen.getAllByText(/R\$\s*1\.500,00/)[0]).toBeVisible();
   expect(screen.queryByText("Arquivos do projeto")).toBeNull();
   expect(screen.getByRole("link", { name: /Solicitar alteração/ })).toHaveAttribute(
     "href",
@@ -181,7 +181,7 @@ test("a signed project shows the receipt and no decision actions", async () => {
   renderAt("/p/TOK");
 
   expect(await screen.findByText("Recibo demonstrativo")).toBeVisible();
-  expect(screen.getByText(/Assinado por Ana Lima/)).toBeVisible();
+  expect(screen.getByText(/Ana Lima · ana@example.com/)).toBeVisible();
   expect(screen.getByText(/abc123/)).toBeVisible();
   expect(screen.queryByRole("link", { name: /Revisar e assinar/ })).toBeNull();
   expect(screen.queryByRole("link", { name: /Solicitar alteração/ })).toBeNull();
@@ -216,7 +216,7 @@ test("the progress screen lists the visible stages with their status", async () 
   renderAt("/p/TOK/acompanhar");
 
   expect(await screen.findByRole("heading", { name: "Acompanhar projeto" })).toBeVisible();
-  const items = screen.getAllByRole("listitem");
+  const items = within(screen.getByRole("list", { name: "Etapas" })).getAllByRole("listitem");
   expect(items).toHaveLength(3);
   expect(items[0]).toHaveTextContent("Descoberta");
   expect(items[0]).toHaveTextContent("Concluído");

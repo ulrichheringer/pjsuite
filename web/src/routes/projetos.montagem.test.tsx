@@ -355,7 +355,7 @@ test("payment plan shows the total, computed values and the distributed balance"
   const user = userEvent.setup();
   const cards = await screen.findAllByRole("article");
   expect(cards).toHaveLength(2);
-  expect(screen.getByLabelText("Valor total do projeto (R$)")).toHaveValue("1500");
+  expect(screen.getByLabelText("Valor total do projeto (R$)")).toHaveValue("1.500");
   expect(cards[0]!.textContent).toMatch(/R\$\s450,00/);
   expect(cards[1]!.textContent).toMatch(/R\$\s750,00/);
   expect(screen.getByText("80% distribuído")).toBeInTheDocument();
@@ -474,7 +474,7 @@ test("Adicionar pagamento is disabled at 12 rows", async () => {
   expect(add).toBeDisabled();
 });
 
-test("a malformed total blocks saving with a field error", async () => {
+test("the total is masked as currency and saved in cents", async () => {
   const fetchSpy = builderRoutes((path, init) =>
     path === "/api/projects/5/payments" && init?.method === "PUT" ? jsonResponse(204) : undefined,
   );
@@ -482,10 +482,14 @@ test("a malformed total blocks saving with a field error", async () => {
   const user = userEvent.setup();
   const price = await screen.findByLabelText("Valor total do projeto (R$)");
   await user.clear(price);
-  await user.type(price, "1,2,3");
+  await user.type(price, "12a345,678");
+  expect(price).toHaveValue("12.345,67");
   await user.click(screen.getByRole("button", { name: "Salvar plano" }));
-  expect(await screen.findByText("Informe um valor válido.")).toBeInTheDocument();
-  expect(fetchSpy.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false);
+  await vi.waitFor(() =>
+    expect(fetchSpy.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(true),
+  );
+  const put = fetchSpy.mock.calls.find(([, init]) => init?.method === "PUT");
+  expect(JSON.parse(String(put?.[1]?.body)).priceCents).toBe(1234567);
 });
 
 type StoredAttachment = {

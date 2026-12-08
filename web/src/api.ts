@@ -640,6 +640,22 @@ const eventTitles = {
   archived: () => "Projeto arquivado",
 } as const satisfies Record<EventKind, (event: { number: number; message: string }) => string>;
 
+const eventSections: Partial<
+  Record<EventKind, "compartilhar" | "revisao" | "execucao" | "entrega" | "conclusao">
+> = {
+  version_shared: "compartilhar",
+  client_viewed: "compartilhar",
+  change_requested: "revisao",
+  refused: "revisao",
+  signed: "execucao",
+  delivery_published: "entrega",
+  adjust_requested: "entrega",
+  approved: "entrega",
+  completed: "conclusao",
+};
+
+export const eventSection = (kind: EventKind) => eventSections[kind] ?? "historico";
+
 export const eventTitle = (event: { kind: EventKind; number: number; message: string }) =>
   eventTitles[event.kind](event);
 

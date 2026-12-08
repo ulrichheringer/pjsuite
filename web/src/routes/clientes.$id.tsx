@@ -13,7 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Banner, Button, Loading } from "@/ui";
+import { Banner, Button, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/clientes/$id")({ component: EditClientPage });
 
@@ -49,17 +49,15 @@ function EditClientPage() {
 
   if (!form) {
     return (
-      <div className="product">
-        <main className="pro-main">
-          {failed ? (
-            <Banner title="Não foi possível carregar o cliente." tone="danger">
-              Tente novamente em instantes.
-            </Banner>
-          ) : (
-            <Loading />
-          )}
-        </main>
-      </div>
+      <>
+        {failed ? (
+          <Banner title="Não foi possível carregar o cliente." tone="danger">
+            Tente novamente em instantes.
+          </Banner>
+        ) : (
+          <Loading />
+        )}
+      </>
     );
   }
 
@@ -77,65 +75,61 @@ function EditClientPage() {
   }
 
   return (
-    <div className="product">
-      <main className="pro-main">
-        <header className="page-heading">
-          <div>
-            <span className="eyebrow">ESPAÇO DE TRABALHO</span>
-            <h1>Editar cliente</h1>
-            <p>Atualize o contato e a identificação deste cliente.</p>
+    <>
+      <PageHeading
+        back={
+          <Link to="/clientes" className="back-link">
+            <ArrowLeft size={16} />
+            Voltar para clientes
+          </Link>
+        }
+        eyebrow="CLIENTES"
+        title={saved?.name || "Editar cliente"}
+        description="Atualize o contato e a identificação deste cliente."
+      />
+      {failed && (
+        <Banner title="Não foi possível concluir." tone="danger">
+          Seus dados foram mantidos. Confira os campos e tente novamente.
+        </Banner>
+      )}
+      {archived && (
+        <Banner title="Cliente arquivado." tone="info">
+          Restaure o cliente na aba Arquivados para editar.
+        </Banner>
+      )}
+      {confirmed && !dirty && <Banner title="Cliente salvo." tone="success" />}
+      <form className="form-surface" onSubmit={submit} noValidate>
+        <ClientFields
+          value={form}
+          errors={errors}
+          disabled={archived}
+          onChange={(next) => {
+            setConfirmed(false);
+            setForm(next);
+          }}
+        />
+        {!archived && (
+          <div className="form-actions">
+            <Button type="submit" disabled={pending}>
+              {pending ? "Salvando…" : "Salvar alterações"}
+            </Button>
           </div>
-          <Button asChild variant="outline">
-            <Link to="/clientes">
-              <ArrowLeft />
-              Voltar para clientes
-            </Link>
-          </Button>
-        </header>
-        {failed && (
-          <Banner title="Não foi possível concluir." tone="danger">
-            Seus dados foram mantidos. Confira os campos e tente novamente.
-          </Banner>
         )}
-        {archived && (
-          <Banner title="Cliente arquivado." tone="info">
-            Restaure o cliente na aba Arquivados para editar.
-          </Banner>
-        )}
-        {confirmed && !dirty && <Banner title="Cliente salvo." tone="success" />}
-        <form className="form-surface" onSubmit={submit} noValidate>
-          <ClientFields
-            value={form}
-            errors={errors}
-            disabled={archived}
-            onChange={(next) => {
-              setConfirmed(false);
-              setForm(next);
-            }}
-          />
-          {!archived && (
-            <div className="form-actions">
-              <Button type="submit" disabled={pending}>
-                {pending ? "Salvando…" : "Salvar alterações"}
-              </Button>
-            </div>
-          )}
-        </form>
-        <AlertDialog open={blocker.status === "blocked"}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Sair sem salvar?</AlertDialogTitle>
-              <AlertDialogDescription>
-                As alterações feitas neste cliente serão perdidas.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel onClick={blocker.reset}>Continuar editando</AlertDialogCancel>
-              <AlertDialogAction onClick={blocker.proceed}>Sair sem salvar</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </main>
-    </div>
+      </form>
+      <AlertDialog open={blocker.status === "blocked"}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sair sem salvar?</AlertDialogTitle>
+            <AlertDialogDescription>
+              As alterações feitas neste cliente serão perdidas.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={blocker.reset}>Continuar editando</AlertDialogCancel>
+            <AlertDialogAction onClick={blocker.proceed}>Sair sem salvar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

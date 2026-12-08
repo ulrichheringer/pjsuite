@@ -28,6 +28,7 @@ import {
   EmptyMedia,
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { dateTime } from "@/format";
 export { Button };
 export function Field({
   label,
@@ -39,6 +40,11 @@ export function Field({
   required = false,
   onChange,
   disabled = false,
+  mask,
+  hint,
+  prefix,
+  inputMode,
+  autoComplete,
 }: {
   label: string;
   value?: string;
@@ -49,8 +55,31 @@ export function Field({
   required?: boolean;
   onChange?: (v: string) => void;
   disabled?: boolean;
+  mask?: (v: string) => string;
+  hint?: string;
+  prefix?: string;
+  inputMode?: "text" | "numeric" | "decimal" | "tel" | "email";
+  autoComplete?: string;
 }) {
   const id = useId();
+  const shown = mask && value !== undefined ? mask(value) : value;
+  const describedBy = error ? id + "-error" : hint ? id + "-hint" : undefined;
+  const input = (
+    <Input
+      id={id}
+      type={type}
+      defaultValue={onChange ? undefined : shown}
+      value={onChange ? shown : undefined}
+      onChange={(e) => onChange?.(mask ? mask(e.target.value) : e.target.value)}
+      placeholder={placeholder}
+      aria-invalid={!!error}
+      aria-describedby={describedBy}
+      required={required}
+      disabled={disabled}
+      inputMode={inputMode}
+      autoComplete={autoComplete}
+    />
+  );
   return (
     <div className="field">
       <label htmlFor={id}>
@@ -69,20 +98,19 @@ export function Field({
           required={required}
           disabled={disabled}
         />
+      ) : prefix ? (
+        <div className="field-affix">
+          <span aria-hidden="true">{prefix}</span>
+          {input}
+        </div>
       ) : (
-        <Input
-          id={id}
-          type={type}
-          defaultValue={onChange ? undefined : value}
-          value={onChange ? value : undefined}
-          onChange={(e) => onChange?.(e.target.value)}
-          placeholder={placeholder}
-          aria-invalid={!!error}
-          aria-describedby={error ? id + "-error" : undefined}
-          required={required}
-          disabled={disabled}
-        />
-      )}{" "}
+        input
+      )}
+      {hint && !error && (
+        <span className="field-hint" id={id + "-hint"}>
+          {hint}
+        </span>
+      )}
       {error && (
         <span className="field-error" id={id + "-error"}>
           <AlertCircle size={14} />
@@ -129,6 +157,31 @@ export function Choice({
     </div>
   );
 }
+export function PageHeading({
+  eyebrow,
+  title,
+  description,
+  back,
+  children,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  back?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="page-heading">
+      <div>
+        {back}
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+      </div>
+      {children && <div className="page-actions">{children}</div>}
+    </header>
+  );
+}
 export function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section className="surface">
@@ -153,6 +206,50 @@ export function Badge({ children }: { children: string }) {
     <span className={`status ${type}`}>
       {type === "success" && <Check size={13} />} {children}
     </span>
+  );
+}
+export type JourneyStep = { label: string; state: "done" | "current" | "alert" | "upcoming" };
+export function Journey({
+  steps,
+  label,
+  compact = false,
+}: {
+  steps: JourneyStep[];
+  label: string;
+  compact?: boolean;
+}) {
+  const current = steps.find((step) => step.state === "current" || step.state === "alert");
+  if (compact) {
+    return (
+      <div
+        className="journey-compact"
+        role="img"
+        aria-label={`${label}: ${current?.label ?? steps.at(-1)?.label}`}
+      >
+        <span>
+          {steps.map((step) => (
+            <i key={step.label} data-state={step.state} />
+          ))}
+        </span>
+        <small>{current?.label ?? "Concluído"}</small>
+      </div>
+    );
+  }
+  return (
+    <ol className="journey" aria-label={label}>
+      {steps.map((step, i) => (
+        <li
+          key={step.label}
+          data-state={step.state}
+          aria-current={step === current ? "step" : undefined}
+        >
+          <span className="journey-mark">
+            {step.state === "done" ? <Check size={12} /> : i + 1}
+          </span>
+          {step.label}
+        </li>
+      ))}
+    </ol>
   );
 }
 export function Banner({
@@ -204,11 +301,11 @@ export function Blank({
     </Empty>
   );
 }
-export function Loading() {
+export function Loading({ label = "Carregando…" }: { label?: string }) {
   return (
     <div className="loading-state" role="status" aria-label="Carregando conteúdo">
       <span>
-        <Loader2 className="spin" size={18} /> Carregando seu projeto…
+        <Loader2 className="spin" size={18} /> {label}
       </span>
       <Skeleton className="h-12 w-2/3" />
       <Skeleton className="h-40 w-full" />
@@ -291,17 +388,19 @@ export function UploadBox({
   hint = "PDF, JPG, PNG ou ZIP · até 20 MB por arquivo",
   accept = ".pdf,.jpg,.jpeg,.png,.zip",
   multiple = true,
+  compact = false,
 }: {
   onFiles?: (files: File[]) => void;
   title?: string;
   hint?: string;
   accept?: string;
   multiple?: boolean;
+  compact?: boolean;
 }) {
   const id = useId();
   return (
-    <label htmlFor={id} className="upload-box">
-      <Upload size={24} />
+    <label htmlFor={id} className={`upload-box ${compact ? "compact" : ""}`}>
+      <Upload size={compact ? 18 : 24} />
       <strong>{title}</strong>
       <span>{hint}</span>
       <input
@@ -316,14 +415,14 @@ export function UploadBox({
 }
 export function Timeline({ events }: { events: { title: string; author: string; at: string }[] }) {
   return (
-    <ol className="timeline">
+    <ol className="timeline" aria-label="Linha do tempo">
       {events.map((event, i) => (
         <li key={`${i}-${event.at}`}>
           <span className="timeline-node" />
           <div>
             <strong>{event.title}</strong>
             <p>
-              {event.author} · {new Date(event.at).toLocaleString("pt-BR")}
+              {event.author} · {dateTime(event.at)}
             </p>
           </div>
         </li>

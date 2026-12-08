@@ -92,20 +92,6 @@
   border-radius: 8px;
   font-weight: 700;
 }
-.sidebar-bottom-note {
-  margin-top: auto;
-  padding: 30px 8px;
-}
-.sidebar-bottom-note .eyebrow {
-  font-size: 9px;
-  color: var(--muted-foreground);
-}
-.sidebar-bottom-note p {
-  font-family: var(--font-display);
-  font-size: 21px !important;
-  line-height: 1.4 !important;
-  margin-top: 12px;
-}
 .pro-sidebar [data-slot="sidebar-footer"] {
   border-top: 1px solid var(--border);
   padding: 16px 12px;
@@ -204,18 +190,6 @@
 }
 .page-heading > button {
   flex-shrink: 0;
-}
-.pro-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  border-top: 1px solid var(--border);
-  padding: 20px 40px;
-  color: var(--muted-foreground);
-  font-size: 11px;
-}
-.pro-footer small {
-  font-size: 10px;
 }
 .surface,
 .form-surface {
@@ -1726,7 +1700,7 @@
   width: 100%;
   margin: 0 auto;
 }
-.auth-form > .logo {
+.auth-form > .auth-form-logo {
   display: none;
 }
 .auth-form h1 {
@@ -2087,14 +2061,6 @@
   .pro-main {
     padding: 28px 20px;
   }
-  .pro-footer {
-    padding: 20px;
-    display: block;
-  }
-  .pro-footer small {
-    display: block;
-    margin-top: 4px;
-  }
   .page-heading {
     display: block;
     margin-bottom: 24px;
@@ -2339,7 +2305,7 @@
     padding: 40px 24px;
     max-width: 500px;
   }
-  .auth-form > .logo {
+  .auth-form > .auth-form-logo {
     display: flex;
     margin-bottom: 60px;
   }
@@ -2455,7 +2421,6 @@
   .screen-spec,
   .pro-sidebar,
   .pro-topbar,
-  .pro-footer,
   .client-header,
   .client-footer,
   .page-heading,

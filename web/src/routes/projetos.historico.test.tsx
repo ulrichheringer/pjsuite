@@ -36,7 +36,7 @@ test("history lists events newest first with author and date", async () => {
   historyRoutes(() => jsonResponse(200, events));
   renderAt("/projetos/5/historico");
 
-  const items = await screen.findAllByRole("listitem");
+  const items = await within(await screen.findByRole("main")).findAllByRole("listitem");
   expect(items).toHaveLength(3);
   expect(items[0]).toHaveTextContent("Alteração solicitada: Trocar prazo");
   expect(items[0]).toHaveTextContent("Ana Lima");
@@ -50,26 +50,26 @@ test("the client actions filter hides professional events", async () => {
   historyRoutes(() => jsonResponse(200, events));
   renderAt("/projetos/5/historico");
 
-  await screen.findAllByRole("listitem");
+  await within(await screen.findByRole("main")).findAllByRole("listitem");
   await userEvent.click(screen.getByRole("tab", { name: "Ações do cliente" }));
 
-  const items = screen.getAllByRole("listitem");
+  const items = within(screen.getByRole("main")).getAllByRole("listitem");
   expect(items).toHaveLength(1);
   expect(within(items[0]).getByText("Alteração solicitada: Trocar prazo")).toBeVisible();
 
   await userEvent.click(screen.getByRole("tab", { name: "Tudo" }));
-  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  expect(within(screen.getByRole("main")).getAllByRole("listitem")).toHaveLength(3);
 });
 
 test("the client actions filter without client events shows an empty state", async () => {
   historyRoutes(() => jsonResponse(200, events.slice(1)));
   renderAt("/projetos/5/historico");
 
-  await screen.findAllByRole("listitem");
+  await within(await screen.findByRole("main")).findAllByRole("listitem");
   await userEvent.click(screen.getByRole("tab", { name: "Ações do cliente" }));
 
   expect(await screen.findByText("Nenhuma ação do cliente ainda.")).toBeVisible();
-  expect(screen.queryByRole("listitem")).toBeNull();
+  expect(within(screen.getByRole("main")).queryByRole("listitem")).toBeNull();
 });
 
 test("the history nav shows the unread count", async () => {
@@ -90,7 +90,7 @@ test("a project without events shows the empty state", async () => {
   renderAt("/projetos/5/historico");
 
   expect(await screen.findByText("Nenhum evento registrado ainda.")).toBeVisible();
-  expect(screen.queryByRole("listitem")).toBeNull();
+  expect(within(screen.getByRole("main")).queryByRole("listitem")).toBeNull();
 });
 
 test("history shows an error banner when loading fails", async () => {

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import "./globals.css";
 import "./product.css";
+import "./layout.css";
 import "./readability.css";
 import { routeTree } from "./routeTree.gen";
 
