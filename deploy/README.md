@@ -47,6 +47,12 @@ sudo systemctl start pjsuite litestream
 
 Point-in-time: add `-timestamp <RFC3339>` to `litestream restore`. Before launch, also take a disk snapshot at your provider.
 
+## Automatic deploy
+
+Every push to `master` that passes CI builds the Linux binary and pipes it over SSH to `$DEPLOY_HOST`. The deploy key is pinned in the server's `authorized_keys` as `command="/opt/pjsuite/receive",restrict`, so it can only run `deploy/receive.sh`. That script swaps the binary, restarts `pjsuite` and rolls back if `/api/health` fails. Repository secrets: `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`.
+
+Current server: the Tack stack owns ports 80/443 with Caddy in Docker, so `pjsuite` listens on the Docker bridge (`PJSUITE_ADDR=172.17.0.1:8080`) and the `pjsuite.com.br` site block lives in `/opt/tack/deploy/Caddyfile`.
+
 ## CI
 
 `.github/workflows/ci.yml` runs check, typecheck, test, build, `deploy/smoke.sh`, a Litestream replicate + restore round trip (`deploy/backup-check.sh`), and `caddy validate` on the Caddyfile. Deploys are manual.
