@@ -184,14 +184,16 @@ func (s *server) logout(c *echo.Context) error {
 
 func (s *server) me(c *echo.Context) error {
 	var user struct {
-		ID    int64  `json:"id"`
-		Email string `json:"email"`
-		Name  string `json:"name"`
-		Admin bool   `json:"admin"`
+		ID        int64  `json:"id"`
+		Email     string `json:"email"`
+		Name      string `json:"name"`
+		Admin     bool   `json:"admin"`
+		Onboarded bool   `json:"onboarded"`
 	}
 	user.ID = userIDOf(c)
 	ctx := c.Request().Context()
-	err := s.db.QueryRowContext(ctx, `SELECT email, name FROM users WHERE id = ?`, user.ID).Scan(&user.Email, &user.Name)
+	err := s.db.QueryRowContext(ctx, `SELECT email, name, onboarded_at IS NOT NULL FROM users WHERE id = ?`, user.ID).
+		Scan(&user.Email, &user.Name, &user.Onboarded)
 	if err != nil {
 		return err
 	}

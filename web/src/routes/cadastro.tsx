@@ -25,7 +25,7 @@ function Signup() {
     setPending(false);
     setFailed(outcome.kind === "failed");
     setErrors(outcome.kind === "invalid" ? outcome.errors : {});
-    if (outcome.kind === "ok") await navigate({ to: "/perfil" });
+    if (outcome.kind === "ok") await navigate({ to: "/boas-vindas" });
   }
 
   return (

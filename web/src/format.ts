@@ -37,3 +37,19 @@ export const bytes = (n: number) =>
 
 export const until = (iso: string) =>
   new Date(new Date(iso).getTime() - 1).toLocaleDateString("pt-BR");
+
+export function taxIdMask(text: string) {
+  const d = digits(text).slice(0, 14);
+  if (d.length <= 11)
+    return d
+      .replace(/^(\d{3})(\d)/, "$1.$2")
+      .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+      .replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+  return d
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+}
+
+export const perMonth = (yearlyCents: number) => Math.round(yearlyCents / 12);

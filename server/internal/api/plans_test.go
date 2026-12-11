@@ -224,8 +224,22 @@ func TestCouponRedemption(t *testing.T) {
 func TestPlanRequestShowsInAdminAndClearsOnPaid(t *testing.T) {
 	e, db, admin := newAdminServer(t)
 	a := signedUpAs(t, e, "quero@example.com")
-	if rec := post(e, "/api/plan/request", map[string]any{"plan": "pro", "billing": "year"}, a); rec.Code != http.StatusNoContent {
+	order := map[string]any{"plan": "pro", "billing": "year", "payerName": "Quero Ltda", "taxId": "123.456.789-00", "billingEmail": "fin@quero.com", "paymentMethod": "pix"}
+	if rec := post(e, "/api/plan/request", order, a); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "taxId") {
+		t.Fatalf("invalid CPF = %d %s", rec.Code, rec.Body)
+	}
+	order["taxId"] = "11.222.333/0001-81"
+	if rec := post(e, "/api/plan/request", order, a); rec.Code != http.StatusNoContent {
 		t.Fatalf("request = %d %s", rec.Code, rec.Body)
+	}
+	var detail struct {
+		User struct {
+			Request struct{ TaxID, PaymentMethod string }
+		}
+	}
+	decode(t, get(e, "/api/admin/users/"+userID(t, db, "quero@example.com"), admin), &detail)
+	if detail.User.Request.TaxID != "11222333000181" || detail.User.Request.PaymentMethod != "pix" {
+		t.Fatalf("detail request = %+v", detail.User.Request)
 	}
 	var users []struct {
 		Email   string
@@ -258,5 +272,30 @@ func TestPortalBrandingFollowsPlan(t *testing.T) {
 	grant(t, e, admin, userID(t, db, "marca@example.com"), map[string]any{"plan": "solo", "kind": "comp"})
 	if !branding() {
 		t.Fatal("solo hides branding")
+	}
+}
+
+func TestPublicPlansAndOnboarding(t *testing.T) {
+	e := newServer(t)
+	var pub struct {
+		TrialDays int
+		Plans     []struct{ Code string }
+	}
+	decode(t, get(e, "/api/plans"), &pub)
+	if pub.TrialDays != 14 || len(pub.Plans) != 2 {
+		t.Fatalf("public = %+v", pub)
+	}
+	a := signedUp(t, e)
+	var me struct{ Onboarded bool }
+	decode(t, get(e, "/api/me", a), &me)
+	if me.Onboarded {
+		t.Fatal("new user already onboarded")
+	}
+	if rec := post(e, "/api/onboarding", nil, a); rec.Code != http.StatusNoContent {
+		t.Fatalf("onboarding = %d", rec.Code)
+	}
+	decode(t, get(e, "/api/me", a), &me)
+	if !me.Onboarded {
+		t.Fatal("onboarding not saved")
 	}
 }

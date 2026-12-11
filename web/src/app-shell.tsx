@@ -33,6 +33,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { projectJourney } from "@/journey";
+import { Tour, takeTourRequest } from "@/tour";
 import {
   Sidebar,
   SidebarContent,
@@ -52,6 +53,7 @@ type Shell = {
   setUnread: (unread: number) => void;
   name: string;
   refreshPlan: () => void;
+  startTour: () => void;
 };
 
 const ShellContext = createContext<Shell>({
@@ -59,13 +61,15 @@ const ShellContext = createContext<Shell>({
   setUnread: () => {},
   name: "",
   refreshPlan: () => {},
+  startTour: () => {},
 });
 
 export const useShell = () => useContext(ShellContext);
 
 const proSections = ["inicio", "projetos", "clientes", "avisos", "perfil", "plano", "admin"];
 
-export const isProPath = (path: string) => proSections.includes(path.split("/")[1] ?? "");
+export const isProPath = (path: string) =>
+  proSections.includes(path.split("/")[1] ?? "") && !path.startsWith("/plano/assinar");
 
 const nav = [
   { to: "/inicio", label: "Início", icon: House },
@@ -141,12 +145,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState(false);
   const [plan, setPlan] = useState<PlanState>();
   const [blocked, setBlocked] = useState<string>();
+  const [touring, setTouring] = useState(false);
+  const startTour = useCallback(() => setTouring(true), []);
+
+  useEffect(() => {
+    if (path === "/inicio" && takeTourRequest()) setTouring(true);
+  }, [path]);
   const refreshPlan = useCallback(() => {
     getPlan().then((outcome) => outcome.kind === "ok" && setPlan(outcome.value));
   }, []);
 
   useEffect(() => {
-    getMe().then((outcome) => outcome.kind === "ok" && setAdmin(outcome.value.admin));
+    getMe().then((outcome) => {
+      if (outcome.kind !== "ok") return;
+      setAdmin(outcome.value.admin);
+      if (!outcome.value.onboarded) navigate({ to: "/boas-vindas" });
+    });
     refreshPlan();
     const onBlocked = (e: Event) => {
       setBlocked((e as CustomEvent<string>).detail);
@@ -182,7 +196,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = path.split("/")[1] ?? "";
 
   return (
-    <ShellContext.Provider value={{ unread, setUnread, name, refreshPlan }}>
+    <ShellContext.Provider value={{ unread, setUnread, name, refreshPlan, startTour }}>
       <SidebarProvider
         style={{ "--sidebar-width": "232px" } as React.CSSProperties}
         className="product pro-product"
@@ -198,7 +212,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {nav.map(({ to, label, icon: Icon }) => (
                 <SidebarMenuItem key={to}>
                   <SidebarMenuButton asChild isActive={to === `/${section}`}>
-                    <Link to={to}>
+                    <Link to={to} data-tour={`nav${to.replace("/", "-")}`}>
                       <Icon />
                       <span>{label}</span>
                       {to === "/avisos" && unread > 0 && (
@@ -222,7 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </SidebarContent>
           <SidebarFooter>
             <Button asChild variant="ghost" className="profile-nav">
-              <Link to="/perfil" data-active={section === "perfil"}>
+              <Link to="/perfil" data-active={section === "perfil"} data-tour="profile">
                 <Avatar name={name || "PJ"} />
                 <span>
                   {name || "Seu perfil"}
@@ -244,6 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
         </div>
       </SidebarProvider>
+      {touring && <Tour onClose={() => setTouring(false)} />}
       <AlertDialog open={!!blocked} onOpenChange={(open) => !open && setBlocked(undefined)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -304,7 +319,11 @@ function Topbar({ path, project, unread }: { path: string; project?: Project; un
         )}
       </nav>
       <Button asChild variant="ghost" size="icon" className="topbar-bell">
-        <Link to="/avisos" aria-label={unread ? `${unread} avisos não lidos` : "Abrir avisos"}>
+        <Link
+          to="/avisos"
+          data-tour="bell"
+          aria-label={unread ? `${unread} avisos não lidos` : "Abrir avisos"}
+        >
           <Bell size={19} />
           {unread > 0 && <span className="bell-dot" />}
         </Link>

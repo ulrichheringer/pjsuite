@@ -6,10 +6,10 @@ import {
   Bell,
   Check,
   Clock,
+  Compass,
   FileSignature,
   Folder,
   Plus,
-  Sparkles,
   UserPlus,
 } from "lucide-react";
 import {
@@ -42,7 +42,7 @@ const today = () =>
 
 function HomePage() {
   const navigate = useNavigate();
-  const { name } = useShell();
+  const { name, startTour } = useShell();
   const [projects, setProjects] = useState<Project[]>();
   const [clientCount, setClientCount] = useState(0);
   const [notifications, setNotifications] = useState<Notifications>();
@@ -85,6 +85,10 @@ function HomePage() {
         eyebrow={today().toUpperCase()}
         title={first ? `${greeting()}, ${first}.` : `${greeting()}.`}
       >
+        <Button variant="ghost" onClick={startTour}>
+          <Compass />
+          Tour guiado
+        </Button>
         <Button asChild variant="outline">
           <Link to="/clientes/novo">
             <UserPlus />
@@ -92,7 +96,7 @@ function HomePage() {
           </Link>
         </Button>
         <Button asChild>
-          <Link to="/projetos/novo">
+          <Link to="/projetos/novo" data-tour="new-project">
             <Plus />
             Novo projeto
           </Link>
@@ -233,14 +237,25 @@ function Onboarding({ hasClient }: { hasClient: boolean }) {
       text: "Escopo, etapas, prazos e plano de pagamento em um só lugar.",
       to: "/projetos/novo" as const,
     },
+    {
+      done: false,
+      title: "Envie o link para o cliente assinar",
+      text: "Ele revisa, pede ajuste ou assina, sem criar conta.",
+    },
   ];
+  const done = steps.filter((s) => s.done).length;
   return (
     <section className="surface onboarding">
-      <span className="round-icon">
-        <Sparkles size={20} />
-      </span>
       <h2>Vamos colocar o primeiro projeto de pé.</h2>
-      <p>Três passos e o seu cliente recebe um link para revisar e assinar.</p>
+      <p>Quatro passos e o seu cliente recebe um link para revisar e assinar.</p>
+      <div className="onboarding-meter">
+        <span>
+          {done} de {steps.length} concluídos
+        </span>
+        <i>
+          <i style={{ width: `${(done / steps.length) * 100}%` }} />
+        </i>
+      </div>
       <ol>
         {steps.map((step, i) => (
           <li key={step.title} data-done={step.done}>
