@@ -250,7 +250,7 @@
 .app-mini-tasks li:last-child {
   border-bottom: 0;
 }
-.app-mini-tasks li > span {
+.app-mini-tasks li > span:first-child {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -259,7 +259,7 @@
   border: 1px solid var(--input);
   border-radius: 4px;
 }
-.app-mini-tasks li[data-done="true"] > span {
+.app-mini-tasks li[data-done="true"] > span:first-child {
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-foreground);
