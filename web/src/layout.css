@@ -1966,52 +1966,6 @@ form.plan-coupon {
 .pricing-card[data-featured="true"] li svg {
   color: #d7b6a6;
 }
-.pricing-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  padding: 88px 24px 48px;
-  text-align: center;
-}
-.pricing-hero h1 {
-  max-width: 760px;
-  margin: 0;
-  font-size: 60px;
-  line-height: 1.05;
-}
-.pricing-hero h1 em {
-  color: var(--copper);
-}
-.pricing-hero > p {
-  max-width: 520px;
-  margin: 0;
-  font-size: 18px;
-  color: var(--muted-foreground);
-}
-.pricing-trust {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 24px;
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-.pricing-trust li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--primary);
-}
-.pricing-trust svg {
-  color: var(--success);
-}
-.pricing-section {
-  padding: 0 24px 96px;
-}
 .pricing-faq [data-slot="accordion"] {
   max-width: 760px;
   margin: 0 auto;
@@ -2031,16 +1985,6 @@ form.plan-coupon {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-}
-.pricing-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 28px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--copper);
 }
 .landing-footer nav {
   display: flex;
@@ -2971,12 +2915,6 @@ form.plan-coupon {
   }
   .onboarding-card .two-col {
     gap: 16px;
-  }
-  .pricing-hero {
-    padding-top: 56px;
-  }
-  .pricing-hero h1 {
-    font-size: 38px;
   }
   .pricing-card {
     padding: 24px;

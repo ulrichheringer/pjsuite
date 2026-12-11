@@ -16,10 +16,16 @@ import {
   Wallet,
 } from "lucide-react";
 import { getProfile, getPublicPlans, type Billing, type Plan } from "@/api";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button, Journey, Logo } from "@/ui";
 import { FlowVisual, flow, flowLabels, journeyAt } from "@/flow";
 import { BillingToggle, PricingCards } from "@/pricing";
-import { SiteLayout } from "@/site";
+import { SectionLink, SiteLayout } from "@/site";
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -35,10 +41,6 @@ function Landing() {
     <SiteLayout>
       <section className="landing-hero">
         <div className="landing-hero-copy">
-          <span className="landing-kicker">
-            <span className="landing-kicker-dot" />
-            Para profissionais criativos PJ
-          </span>
           <h1>
             Do combinado à entrega, <em>sem ruído.</em>
           </h1>
@@ -51,7 +53,7 @@ function Landing() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <a href="#fluxo">Ver como funciona</a>
+              <SectionLink to="fluxo">Ver como funciona</SectionLink>
             </Button>
           </div>
         </div>
@@ -128,7 +130,8 @@ function Landing() {
         </div>
       </section>
 
-      <PricingTeaser />
+      <PricingSection />
+      <FaqSection />
 
       <section className="landing-closing">
         <h2>
@@ -361,25 +364,24 @@ function NoticesVisual() {
   );
 }
 
-function PricingTeaser() {
+function PricingSection() {
   const [billing, setBilling] = useState<Billing>("month");
   const [data, setData] = useState<{ trialDays: number; plans: Plan[] }>();
   useEffect(() => {
     getPublicPlans().then((outcome) => outcome.kind === "ok" && setData(outcome.value));
   }, []);
-  if (!data) return null;
   return (
     <section className="landing-section" id="precos">
       <div className="landing-section-head">
         <span className="eyebrow">PREÇOS</span>
         <h2>Comece grátis. Escolha depois.</h2>
-        <p>{data.trialDays} dias do Pro completo, sem cartão.</p>
+        <p>{data?.trialDays ?? 14} dias do Pro completo, sem cartão.</p>
         <BillingToggle value={billing} onChange={setBilling} />
       </div>
       <PricingCards
-        plans={data.plans}
+        plans={data?.plans ?? []}
         billing={billing}
-        trialDays={data.trialDays}
+        trialDays={data?.trialDays ?? 14}
         action={(plan) => (
           <Button
             asChild
@@ -394,10 +396,48 @@ function PricingTeaser() {
           </Button>
         )}
       />
-      <Link to="/precos" className="pricing-more">
-        Ver perguntas frequentes
-        <ArrowRight size={14} />
-      </Link>
+    </section>
+  );
+}
+
+const faq = [
+  {
+    q: "Como funciona o teste grátis?",
+    a: "Ao criar a conta você usa o plano Pro completo por 14 dias. Não pedimos cartão e não existe cobrança automática no fim do teste.",
+  },
+  {
+    q: "O que acontece quando o teste acaba?",
+    a: "Sua conta fica só para consulta até você escolher um plano. Nada é apagado, e seus clientes continuam acessando os links e contratos assinados.",
+  },
+  {
+    q: "Meus clientes precisam pagar ou criar conta?",
+    a: "Não. O cliente acessa tudo por um link: revisa a proposta, assina, acompanha a execução e aprova as entregas.",
+  },
+  {
+    q: "Como é feita a cobrança?",
+    a: "Você escolhe o plano e a forma de pagamento (Pix, boleto ou cartão). Enviamos a cobrança por e-mail e o plano é ativado assim que o pagamento é confirmado.",
+  },
+  {
+    q: "Posso mudar de plano depois?",
+    a: "Pode. Você troca entre Solo e Pro, ou entre mensal e anual, quando quiser.",
+  },
+];
+
+function FaqSection() {
+  return (
+    <section className="landing-section pricing-faq" id="duvidas">
+      <div className="landing-section-head">
+        <span className="eyebrow">DÚVIDAS</span>
+        <h2>Perguntas frequentes</h2>
+      </div>
+      <Accordion type="single" collapsible>
+        {faq.map(({ q, a }) => (
+          <AccordionItem key={q} value={q}>
+            <AccordionTrigger>{q}</AccordionTrigger>
+            <AccordionContent>{a}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </section>
   );
 }
