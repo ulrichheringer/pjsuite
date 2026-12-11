@@ -1,21 +1,40 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  FileText,
+  Layers,
+  Pencil,
+  Send,
+  SlidersHorizontal,
+} from "lucide-react";
 import { createProject, listClients, type Client, type FieldErrors } from "@/api";
 import { ProjectFields, emptyProject } from "@/project-fields";
 import { Banner, Button, PageHeading } from "@/ui";
 
-export const Route = createFileRoute("/projetos/novo")({ component: NewProjectPage });
+export const Route = createFileRoute("/projetos/novo")({
+  component: NewProjectPage,
+  validateSearch: (search: Record<string, unknown>): { cliente?: number } => ({
+    cliente: Number(search.cliente) || undefined,
+  }),
+});
 
 const nextSteps = [
-  ["01", "Detalhes", "agora"],
-  ["02", "Estrutura", "a seguir"],
-  ["03", "Valores", "na montagem"],
-  ["04", "Visibilidade", "antes de enviar"],
+  {
+    icon: Pencil,
+    title: "Detalhes",
+    text: "Nome, cliente e objetivo. É o que você preenche agora.",
+  },
+  { icon: Layers, title: "Montagem", text: "Escopo, etapas, prazos, valores e anexos." },
+  { icon: SlidersHorizontal, title: "Visibilidade", text: "Escolha o que o cliente vê." },
+  { icon: FileText, title: "Contrato", text: "Gerado da proposta, com versões." },
+  { icon: Send, title: "Envio", text: "Um link para o cliente revisar e assinar." },
 ];
 
 function NewProjectPage() {
   const navigate = useNavigate();
+  const { cliente } = Route.useSearch();
   const [form, setForm] = useState(emptyProject);
   const [clients, setClients] = useState<Client[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -27,9 +46,10 @@ function NewProjectPage() {
       if (outcome.kind === "unauthorized") return navigate({ to: "/entrar" });
       if (outcome.kind !== "ok") return setFailed(true);
       setClients(outcome.value);
-      setForm((current) => ({ ...current, clientId: outcome.value[0]?.id ?? 0 }));
+      const preset = outcome.value.find((c) => c.id === cliente);
+      setForm((current) => ({ ...current, clientId: preset?.id ?? outcome.value[0]?.id ?? 0 }));
     });
-  }, [navigate]);
+  }, [navigate, cliente]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -62,33 +82,45 @@ function NewProjectPage() {
           Seus dados foram mantidos. Confira os campos e tente novamente.
         </Banner>
       )}
-      <form className="form-surface project-start-form" onSubmit={submit} noValidate>
-        <ProjectFields
-          value={form}
-          errors={errors}
-          clients={clients}
-          chooseStructure
-          onChange={setForm}
-        />
-        <div className="setup-flow" aria-label="Próximos passos da configuração">
-          {nextSteps.map(([number, label, note]) => (
-            <div key={number}>
-              <span>{number}</span>
-              <strong>{label}</strong>
-              <small>{note}</small>
-            </div>
-          ))}
-        </div>
-        <div className="form-actions">
-          <Button variant="outline" asChild>
-            <Link to="/projetos">Cancelar</Link>
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? "Salvando…" : "Criar e montar projeto"}
-            <ArrowRight />
-          </Button>
-        </div>
-      </form>
+      <div className="page-split">
+        <form className="form-surface" onSubmit={submit} noValidate>
+          <ProjectFields
+            value={form}
+            errors={errors}
+            clients={clients}
+            chooseStructure
+            onChange={setForm}
+          />
+          <div className="form-actions">
+            <Button variant="outline" asChild>
+              <Link to="/projetos">Cancelar</Link>
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Salvando…" : "Criar e montar projeto"}
+              <ArrowRight />
+            </Button>
+          </div>
+        </form>
+        <aside className="page-aside">
+          <section className="aside-card" aria-labelledby="steps-title">
+            <h2 id="steps-title">Do rascunho ao link</h2>
+            <ol className="aside-steps">
+              {nextSteps.map(({ icon: Icon, title, text }, i) => (
+                <li key={title} data-state={i === 0 ? "current" : undefined}>
+                  <span>
+                    <Icon size={14} />
+                  </span>
+                  <div>
+                    <strong>{title}</strong>
+                    <small>{text}</small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p>Nada é enviado ao cliente até você gerar o link.</p>
+          </section>
+        </aside>
+      </div>
     </>
   );
 }

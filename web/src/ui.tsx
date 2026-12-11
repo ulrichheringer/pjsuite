@@ -182,9 +182,17 @@ export function PageHeading({
     </header>
   );
 }
-export function Section({ label, children }: { label: string; children: ReactNode }) {
+export function Section({
+  label,
+  id,
+  children,
+}: {
+  label: string;
+  id?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="surface">
+    <section className="surface" id={id}>
       <div className="row-between section-heading">
         <h2>{label}</h2>
       </div>
@@ -282,22 +290,25 @@ export function Blank({
   description = "Seu próximo projeto começa aqui.",
   action,
   onClick,
+  icon = <FolderOpen />,
+  children,
 }: {
   title?: string;
   description?: string;
   action?: string;
   onClick?: () => void;
+  icon?: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <Empty className="empty-state">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <FolderOpen />
-        </EmptyMedia>
+        <EmptyMedia variant="icon">{icon}</EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
       {action && <Button onClick={onClick}>{action}</Button>}
+      {children}
     </Empty>
   );
 }
@@ -340,6 +351,36 @@ export function Avatar({
     </span>
   );
 }
+export function ClientGlimpse({
+  name,
+  detail,
+  avatar,
+}: {
+  name: string;
+  detail: string;
+  avatar?: string;
+}) {
+  return (
+    <div className="glimpse-card">
+      <div className="glimpse-head">
+        <Avatar name={name} src={avatar} />
+        <div>
+          <strong>{name}</strong>
+          <small>{detail}</small>
+        </div>
+      </div>
+      <span className="eyebrow">PROPOSTA · VERSÃO 1</span>
+      <h3>Ensaio de marca</h3>
+      <div className="glimpse-lines">
+        <i />
+        <i />
+        <i />
+      </div>
+      <span className="mini-button">Assinar contrato</span>
+    </div>
+  );
+}
+
 export function FileRow({
   name = "Contrato — Clara e Miguel.pdf",
   meta = "PDF · 248 KB",
@@ -359,7 +400,7 @@ export function FileRow({
         <FileText size={22} />
       </span>
       <div>
-        <strong>{name}</strong>
+        <strong title={name}>{name}</strong>
         <small>{meta}</small>
       </div>
       {href && (

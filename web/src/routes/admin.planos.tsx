@@ -135,7 +135,11 @@ function AdminPlans() {
 
   return (
     <>
-      <PageHeading title="Planos" />
+      <PageHeading
+        eyebrow="ADMINISTRAÇÃO"
+        title="Planos"
+        description="Preços, limites e recursos de cada plano."
+      />
       <AdminTabs />
       <Banner title="Mudanças valem na hora para todos os assinantes do plano." />
       {failed ? (

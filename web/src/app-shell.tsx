@@ -1,13 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  ArrowRight,
   Bell,
   ChevronRight,
+  ChevronsUpDown,
   CreditCard,
   Folder,
   House,
-  Settings,
+  Lock,
+  LogOut,
   ShieldCheck,
+  UserRound,
   Users,
 } from "lucide-react";
 import {
@@ -17,6 +21,7 @@ import {
   getPlan,
   getProfile,
   getProject,
+  logout,
   planRequiredEvent,
   type Deliveries,
   type PlanState,
@@ -32,6 +37,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { projectJourney } from "@/journey";
 import { Tour, takeTourRequest } from "@/tour";
 import {
@@ -46,7 +59,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Avatar, Banner, Button, Journey, Logo } from "@/ui";
+import { Avatar, Banner, Blank, Button, Journey, Logo } from "@/ui";
 
 type Shell = {
   unread: number;
@@ -139,8 +152,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [unread, setUnread] = useState(0);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const projectId = /^\/projetos\/(\d+)/.exec(path)?.[1];
   const [project, setProject] = useState<Project>();
+  const locked = project && String(project.id) === projectId ? lockedTab(project, path) : undefined;
   const [deliveries, setDeliveries] = useState<Deliveries>();
   const [admin, setAdmin] = useState(false);
   const [plan, setPlan] = useState<PlanState>();
@@ -159,6 +174,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     getMe().then((outcome) => {
       if (outcome.kind !== "ok") return;
       setAdmin(outcome.value.admin);
+      setEmail(outcome.value.email);
       if (!outcome.value.onboarded) navigate({ to: "/boas-vindas" });
     });
     refreshPlan();
@@ -194,6 +210,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [projectId, path]);
 
   const section = path.split("/")[1] ?? "";
+
+  async function signOut() {
+    await logout();
+    navigate({ to: "/entrar" });
+  }
 
   return (
     <ShellContext.Provider value={{ unread, setUnread, name, refreshPlan, startTour }}>
@@ -235,16 +256,45 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
-            <Button asChild variant="ghost" className="profile-nav">
-              <Link to="/perfil" data-active={section === "perfil"} data-tour="profile">
-                <Avatar name={name || "PJ"} />
-                <span>
-                  {name || "Seu perfil"}
-                  <small>Perfil profissional</small>
-                </span>
-                <Settings size={16} />
-              </Link>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="profile-nav"
+                  data-active={section === "perfil"}
+                  data-tour="profile"
+                  aria-label="Menu da conta"
+                >
+                  <Avatar name={name || "PJ"} />
+                  <span>
+                    {name || "Seu perfil"}
+                    <small>{email || "Perfil profissional"}</small>
+                  </span>
+                  <ChevronsUpDown size={16} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" className="account-menu">
+                <DropdownMenuLabel>{name || "Sua conta"}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/perfil">
+                    <UserRound />
+                    Perfil profissional
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/plano">
+                    <CreditCard />
+                    Plano e cobrança
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={signOut}>
+                  <LogOut />
+                  Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarFooter>
         </Sidebar>
         <div className="pro-body">
@@ -254,7 +304,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {projectId && (
               <ProjectTabs id={projectId} project={project} deliveries={deliveries} path={path} />
             )}
-            {children}
+            {projectId && locked ? <PhaseLocked id={projectId} phase={locked} /> : children}
           </main>
         </div>
       </SidebarProvider>
@@ -332,17 +382,106 @@ function Topbar({ path, project, unread }: { path: string; project?: Project; un
   );
 }
 
+type Phase = "always" | "sent" | "signed";
+
 const projectTabs = [
-  { to: "/projetos/$id", label: "Detalhes", match: "" },
-  { to: "/projetos/$id/montagem", label: "Montagem", match: "montagem" },
-  { to: "/projetos/$id/visibilidade", label: "Visibilidade", match: "visibilidade" },
-  { to: "/projetos/$id/revisao", label: "Revisão", match: "revisao" },
-  { to: "/projetos/$id/contrato", label: "Contrato", match: "contrato" },
-  { to: "/projetos/$id/compartilhar", label: "Link do cliente", match: "compartilhar" },
-  { to: "/projetos/$id/execucao", label: "Execução", match: "execucao" },
-  { to: "/projetos/$id/entrega", label: "Entregas", match: "entrega" },
-  { to: "/projetos/$id/historico", label: "Histórico", match: "historico" },
+  { to: "/projetos/$id", label: "Visão geral", match: "", phase: "always", split: false },
+  {
+    to: "/projetos/$id/montagem",
+    label: "Montagem",
+    match: "montagem",
+    phase: "always",
+    split: true,
+  },
+  {
+    to: "/projetos/$id/visibilidade",
+    label: "Visibilidade",
+    match: "visibilidade",
+    phase: "always",
+    split: false,
+  },
+  {
+    to: "/projetos/$id/contrato",
+    label: "Contrato",
+    match: "contrato",
+    phase: "always",
+    split: false,
+  },
+  {
+    to: "/projetos/$id/compartilhar",
+    label: "Link do cliente",
+    match: "compartilhar",
+    phase: "always",
+    split: true,
+  },
+  { to: "/projetos/$id/revisao", label: "Revisão", match: "revisao", phase: "sent", split: false },
+  {
+    to: "/projetos/$id/execucao",
+    label: "Execução",
+    match: "execucao",
+    phase: "signed",
+    split: true,
+  },
+  {
+    to: "/projetos/$id/entrega",
+    label: "Entregas",
+    match: "entrega",
+    phase: "signed",
+    split: false,
+  },
+  {
+    to: "/projetos/$id/historico",
+    label: "Histórico",
+    match: "historico",
+    phase: "always",
+    split: true,
+  },
 ] as const;
+
+const phaseHints = {
+  always: undefined,
+  sent: "Disponível depois que o link for enviado ao cliente",
+  signed: "Disponível depois que o cliente assinar",
+} satisfies Record<Phase, string | undefined>;
+
+function lockedTab(project: Project | undefined, path: string) {
+  const segment = path.split("/")[3] ?? "";
+  const match = segment === "conclusao" ? "entrega" : segment;
+  const tab = projectTabs.find((t) => t.match === match);
+  return tab && tab.phase !== "always" && !reached(project, tab.phase) ? tab.phase : undefined;
+}
+
+const lockedCopy = {
+  sent: {
+    title: "A revisão abre depois do envio.",
+    description:
+      "Quando o cliente receber o link e pedir uma alteração, você responde por aqui com uma nova versão.",
+  },
+  signed: {
+    title: "Esta etapa abre depois da assinatura.",
+    description:
+      "Execução e entregas ficam disponíveis quando o cliente assinar o contrato pelo link.",
+  },
+} satisfies Record<Exclude<Phase, "always">, { title: string; description: string }>;
+
+function PhaseLocked({ id, phase }: { id: string; phase: Exclude<Phase, "always"> }) {
+  return (
+    <Blank icon={<Lock />} {...lockedCopy[phase]}>
+      <Button asChild>
+        <Link to="/projetos/$id" params={{ id }}>
+          Ver próximo passo
+          <ArrowRight />
+        </Link>
+      </Button>
+    </Blank>
+  );
+}
+
+function reached(project: Project | undefined, phase: Phase) {
+  if (!project || phase === "always") return true;
+  if (phase === "signed") return project.status === "signed";
+  return project.status !== "draft" && project.status !== "final";
+}
 
 function ProjectTabs({
   id,
@@ -378,17 +517,22 @@ function ProjectTabs({
         )}
       </div>
       <nav className="project-tabs-nav" aria-label="Seções do projeto">
-        {projectTabs.map((tab) => (
-          <Link
-            key={tab.to}
-            to={tab.to}
-            params={{ id }}
-            data-active={tab.match === active}
-            className={tab.match === "execucao" ? "tab-split" : undefined}
-          >
-            {tab.label}
-          </Link>
-        ))}
+        {projectTabs.map((tab) => {
+          const locked = !reached(project, tab.phase);
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              params={{ id }}
+              data-active={tab.match === active}
+              data-locked={locked || undefined}
+              title={locked ? phaseHints[tab.phase] : undefined}
+              className={tab.split ? "tab-split" : undefined}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
       </nav>
     </div>
   );

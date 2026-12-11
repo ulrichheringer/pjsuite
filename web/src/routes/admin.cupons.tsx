@@ -88,7 +88,11 @@ function AdminCoupons() {
 
   return (
     <>
-      <PageHeading title="Cupons" />
+      <PageHeading
+        eyebrow="ADMINISTRAÇÃO"
+        title="Cupons"
+        description="Crie e acompanhe cupons de desconto e cortesia."
+      />
       <AdminTabs />
       <div className="admin-columns">
         <form className="surface admin-form" onSubmit={submit}>

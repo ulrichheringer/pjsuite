@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, Lock } from "lucide-react";
+import { fileMeta } from "@/attachments";
 import { completeProject, deliveryPhaseLabels, getDeliveries, type Deliveries } from "@/api";
-import { Badge, Banner, Blank, Button, Loading, PageHeading } from "@/ui";
+import { Badge, Banner, Blank, Button, FileRow, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/projetos/$id_/conclusao")({ component: CompletionPage });
 
@@ -37,6 +38,8 @@ function CompletionPage() {
 
   const latest = deliveries?.published[0];
   const approval = latest?.response?.kind === "approve" ? latest.response : undefined;
+  const completed = deliveries?.phase === "completed";
+  const day = (at: string) => new Date(at).toLocaleDateString("pt-BR");
 
   return (
     <>
@@ -44,10 +47,11 @@ function CompletionPage() {
         back={
           <Link to="/projetos/$id/entrega" params={{ id }} className="back-link">
             <ArrowLeft size={16} />
-            Voltar à entrega
+            Voltar às entregas
           </Link>
         }
         title="Concluir projeto"
+        description="Encerre o projeto depois que o cliente aprovar a entrega final."
       >
         {deliveries && <Badge>{deliveryPhaseLabels[deliveries.phase]}</Badge>}
       </PageHeading>
@@ -62,7 +66,13 @@ function CompletionPage() {
         </Banner>
       )}
       {!deliveries && !loadFailed && <Loading />}
-      {deliveries?.phase === "completed" && <Banner title="Projeto concluído." tone="success" />}
+      {completed && (
+        <Banner title="Projeto concluído." tone="success">
+          {deliveries.completedAt
+            ? `Encerrado em ${day(deliveries.completedAt)}. Tudo fica preservado no histórico.`
+            : "Tudo fica preservado no histórico."}
+        </Banner>
+      )}
       {deliveries && !approval && (
         <Blank
           title="Aguardando a aprovação do cliente."
@@ -70,22 +80,45 @@ function CompletionPage() {
         />
       )}
       {latest && approval && (
-        <section className="surface">
-          <h2>{`Entrega ${latest.number} · ${latest.title}`}</h2>
-          <p>Aprovada em {new Date(approval.createdAt).toLocaleDateString("pt-BR")}</p>
-          {deliveries?.phase !== "completed" && (
-            <>
-              <Banner title="A conclusão é definitiva.">
-                Depois de concluído, o projeto fica congelado e não pode ser reaberto.
-              </Banner>
+        <div className="page-split">
+          <section className="form-surface" aria-labelledby="approved-title">
+            <h2 className="surface-title" id="approved-title">
+              {`Entrega ${latest.number} · ${latest.title}`}
+            </h2>
+            <p>Aprovada pelo cliente em {day(approval.createdAt)}.</p>
+            {approval.message && <blockquote className="quote">{approval.message}</blockquote>}
+            {latest.files.map((file) => (
+              <FileRow key={file.id} name={file.name} meta={fileMeta(file)} />
+            ))}
+            {!completed && (
               <div className="form-actions">
                 <Button onClick={complete} disabled={pending}>
-                  Concluir projeto
+                  {pending ? "Concluindo…" : "Concluir projeto"}
                 </Button>
               </div>
-            </>
-          )}
-        </section>
+            )}
+          </section>
+          <aside className="page-aside">
+            <section className="aside-card" aria-labelledby="after-title">
+              <h2 id="after-title">{completed ? "O que mudou" : "Ao concluir"}</h2>
+              <ol className="aside-steps">
+                {[
+                  ["Projeto congelado", "Nada mais pode ser editado ou reaberto."],
+                  ["Cliente avisado", "O link mostra o projeto como concluído."],
+                  ["Histórico preservado", "Contrato, entregas e respostas ficam guardados."],
+                ].map(([title, text]) => (
+                  <li key={title} data-state={completed ? "done" : undefined}>
+                    <span>{completed ? <Check size={14} /> : <Lock size={12} />}</span>
+                    <div>
+                      <strong>{title}</strong>
+                      <small>{text}</small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </aside>
+        </div>
       )}
     </>
   );

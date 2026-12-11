@@ -57,7 +57,7 @@ test("the delivery screen lists the draft files and the published deliveries", a
   expect(screen.getByText("marca.pdf")).toBeVisible();
   expect(screen.getByText("PDF · 2 KB")).toBeVisible();
   expect(screen.getByText("final.pdf")).toBeVisible();
-  expect(screen.getByText("Entrega 1 · Primeira entrega")).toBeVisible();
+  expect(screen.getByText("Primeira entrega")).toBeVisible();
 });
 
 test("uploading adds a draft file and a rejected type shows the problem", async () => {
@@ -133,7 +133,7 @@ test("publishing posts title and message and shows the success banner", async ()
     title: "Primeira entrega",
     message: "Segue o material.",
   });
-  expect(screen.getByText("Entrega 1 · Primeira entrega")).toBeVisible();
+  expect(await screen.findByText("Entrega 1 aguardando o cliente")).toBeVisible();
 });
 
 test("publishing shows the server validation errors", async () => {

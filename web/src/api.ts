@@ -73,6 +73,8 @@ export const signup = (input: {
 export const login = (input: { email: string; password: string }) =>
   call("/api/login", json("POST", input), none, { guard401: false });
 
+export const logout = () => call("/api/logout", { method: "POST" }, none);
+
 export const getProfile = () =>
   call("/api/profile", {}, async (res) => profileSchema.parse(await res.json()));
 

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { approveDelivery, type Approval, type FieldErrors, type Portal } from "@/api";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PortalPage, openDelivery } from "@/portal";
+import { ActionLayout, PortalPage, openDelivery } from "@/portal";
 import { Banner, Button } from "@/ui";
 
 export const Route = createFileRoute("/p/$token_/aprovar")({ component: ApprovePage });
@@ -15,10 +15,17 @@ function ApprovePage() {
     <PortalPage token={token}>
       {(portal) => {
         const delivery = openDelivery(portal);
-        return delivery ? (
-          <ApproveForm token={token} delivery={delivery} />
-        ) : (
-          <Banner title={closedTitle} tone="danger" />
+        return (
+          <ActionLayout
+            portal={portal}
+            next="A aprovação fica registrada no histórico e o profissional pode concluir o projeto."
+          >
+            {delivery ? (
+              <ApproveForm token={token} delivery={delivery} />
+            ) : (
+              <Banner title={closedTitle} tone="danger" />
+            )}
+          </ActionLayout>
         );
       }}
     </PortalPage>

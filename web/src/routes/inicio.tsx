@@ -16,15 +16,18 @@ import {
   eventSection,
   eventTitle,
   getNotifications,
+  getPlan,
   listClients,
   listProjects,
   projectStatusLabels,
   type Notifications,
+  type PlanState,
   type Project,
 } from "@/api";
+import { flow, flowLabels } from "@/flow";
 import { useShell } from "@/app-shell";
 import { nextStep } from "@/journey";
-import { dateTime } from "@/format";
+import { dateTime, until } from "@/format";
 import { Badge, Banner, Button, Loading, PageHeading } from "@/ui";
 
 export const Route = createFileRoute("/inicio")({ component: HomePage });
@@ -109,7 +112,32 @@ function HomePage() {
       ) : !projects ? (
         <Loading />
       ) : !projects.length ? (
-        <Onboarding hasClient={clientCount > 0} />
+        <div className="page-split">
+          <Onboarding hasClient={clientCount > 0} />
+          <aside className="page-aside">
+            <TrialCard />
+            <section className="aside-card" aria-labelledby="flow-title">
+              <h2 id="flow-title">Como um projeto anda</h2>
+              <ol className="aside-steps">
+                {flow.map(({ icon: Icon, text }, i) => (
+                  <li key={flowLabels[i]}>
+                    <span>
+                      <Icon size={15} />
+                    </span>
+                    <div>
+                      <strong>{flowLabels[i]}</strong>
+                      <small>{text}</small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <Button variant="outline" onClick={startTour}>
+                <Compass />
+                Fazer o tour guiado
+              </Button>
+            </section>
+          </aside>
+        </div>
       ) : (
         <>
           <dl className="stat-grid">
@@ -194,6 +222,33 @@ function HomePage() {
         </>
       )}
     </>
+  );
+}
+
+function TrialCard() {
+  const [plan, setPlan] = useState<PlanState>();
+  useEffect(() => {
+    getPlan().then((outcome) => outcome.kind === "ok" && setPlan(outcome.value));
+  }, []);
+  if (!plan || plan.access.kind !== "trial" || !plan.access.endsAt) return null;
+  const left = Math.max(
+    0,
+    Math.ceil((new Date(plan.access.endsAt).getTime() - Date.now()) / 86_400_000),
+  );
+  return (
+    <section className="aside-card" aria-labelledby="trial-title">
+      <h2 id="trial-title">Teste grátis do Pro</h2>
+      <p>
+        {left <= 1 ? "Termina hoje" : `Faltam ${left} dias`}, até {until(plan.access.endsAt)}. Tudo
+        liberado, sem cobrança automática.
+      </p>
+      <span className="trial-bar" aria-hidden="true">
+        <i style={{ width: `${(left / plan.trialDays) * 100}%` }} />
+      </span>
+      <Link to="/plano" className="text-link">
+        Ver planos
+      </Link>
+    </section>
   );
 }
 

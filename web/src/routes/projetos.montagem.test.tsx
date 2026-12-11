@@ -87,9 +87,8 @@ test("builder lists stages with timing, task count, deliverable and internal lab
   expect(second).toHaveTextContent("1 tarefa · sem entregável");
   expect(second).toHaveTextContent("interno");
 
-  const summary = screen.getByText("Estrutura do projeto").closest("section")!;
-  expect(within(summary).getByText("etapas")).toHaveTextContent("2 etapas");
-  expect(within(summary).getByText("tarefas")).toHaveTextContent("3 tarefas");
+  const nav = screen.getByRole("navigation", { name: "Seções da montagem" });
+  expect(within(nav).getByRole("link", { name: /Etapas e entregáveis/ })).toHaveTextContent("2");
 });
 
 test("builder saves scope, outcome and internal notes", async () => {

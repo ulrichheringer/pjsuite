@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AlertTriangle, CircleCheck, Clock } from "lucide-react";
 
 import {
   attachmentSizeError,
@@ -84,16 +85,51 @@ function DeliveryPage() {
   }
 
   const files = deliveries?.draft?.files ?? [];
-
-  const request = deliveries?.published[0]?.response;
+  const latest = deliveries?.published[0];
+  const request = latest?.response;
   const revising = deliveries?.phase === "awaiting_adjustment";
+  const completed = deliveries?.phase === "completed";
   const approved = request?.kind === "approve";
+  const canPublish = !!deliveries && !completed && !approved;
+  const day = (at: string | null) => (at ? new Date(at).toLocaleDateString("pt-BR") : "");
+
+  const status = !latest
+    ? undefined
+    : completed
+      ? {
+          tone: "success",
+          icon: <CircleCheck size={20} />,
+          title: "Projeto concluído",
+          text: `Concluído em ${day(deliveries!.completedAt)}. O projeto está congelado.`,
+          cta: "Ver conclusão",
+        }
+      : approved
+        ? {
+            tone: "success",
+            icon: <CircleCheck size={20} />,
+            title: `Entrega ${latest.number} aprovada`,
+            text: `O cliente aprovou em ${day(request.createdAt)}. Conclua para encerrar o projeto.`,
+            cta: "Concluir projeto",
+          }
+        : revising && request
+          ? {
+              tone: "warning",
+              icon: <AlertTriangle size={20} />,
+              title: "Pedido de ajuste do cliente",
+              text: `${day(request.createdAt)} · ${request.message}`,
+            }
+          : {
+              tone: "info",
+              icon: <Clock size={20} />,
+              title: `Entrega ${latest.number} aguardando o cliente`,
+              text: `Publicada em ${day(latest.publishedAt)}. Você recebe um aviso quando o cliente aprovar ou pedir ajuste.`,
+            };
 
   return (
     <>
       <PageHeading
-        title={revising ? "Publicar revisão" : "Publicar entrega"}
-        description="Envie o material final com uma mensagem para o cliente."
+        title="Entregas"
+        description="Publique o material final e acompanhe a resposta do cliente."
       >
         <Badge>{deliveries ? deliveryPhaseLabels[deliveries.phase] : "Em execução"}</Badge>
       </PageHeading>
@@ -106,54 +142,104 @@ function DeliveryPage() {
       {errors.files && <Banner title={errors.files} tone="danger" />}
       {published && <Banner title="Entrega publicada." tone="success" />}
       {!deliveries && !loadFailed && <Loading />}
-      {revising && request && (
-        <Banner title="Pedido de ajuste do cliente" tone="warning">
-          {`${new Date(request.createdAt).toLocaleDateString("pt-BR")} · ${request.message}`}
-        </Banner>
-      )}
-      {approved && (
-        <Button asChild>
-          <Link to="/projetos/$id/conclusao" params={{ id }}>
-            {deliveries?.phase === "completed" ? "Ver conclusão" : "Concluir projeto"}
-          </Link>
-        </Button>
-      )}
-      {deliveries && deliveries.phase !== "completed" && (
-        <form className="surface" onSubmit={publish}>
-          <Field label="Título" required value={title} error={errors.title} onChange={setTitle} />
-          <Field
-            label="Mensagem"
-            area
-            value={message}
-            error={errors.message}
-            onChange={setMessage}
-          />
-          <UploadBox onFiles={upload} />
-          {files.map((file) => (
-            <FileRow
-              key={file.id}
-              name={file.name}
-              meta={fileMeta(file)}
-              onRemove={() => remove(file.id, file.name)}
-            />
-          ))}
-          <Banner title="O cliente verá a entrega pelo link do projeto.">
-            Depois de publicada, a entrega não pode ser alterada.
-          </Banner>
-          <div className="form-actions">
-            <Button type="submit">{revising ? "Publicar revisão" : "Publicar entrega"}</Button>
+      {status && (
+        <section className="next-action" data-tone={status.tone} aria-label={status.title}>
+          <span className="next-action-icon">{status.icon}</span>
+          <div>
+            <h2>{status.title}</h2>
+            <p>{status.text}</p>
           </div>
-        </form>
-      )}
-      {deliveries?.published.map((delivery) => (
-        <section key={delivery.number} className="surface">
-          <h2>{`Entrega ${delivery.number} · ${delivery.title}`}</h2>
-          {delivery.message && <p>{delivery.message}</p>}
-          {delivery.files.map((file) => (
-            <FileRow key={file.id} name={file.name} meta={fileMeta(file)} />
-          ))}
+          {status.cta && (
+            <Button asChild>
+              <Link to="/projetos/$id/conclusao" params={{ id }}>
+                {status.cta}
+              </Link>
+            </Button>
+          )}
         </section>
-      ))}
+      )}
+      {deliveries && (
+        <div className="page-split">
+          {canPublish ? (
+            <form className="form-surface" onSubmit={publish}>
+              <h2 className="surface-title">
+                {revising ? "Publicar revisão" : "Publicar entrega"}
+              </h2>
+              <Field
+                label="Título"
+                required
+                value={title}
+                error={errors.title}
+                onChange={setTitle}
+              />
+              <Field
+                label="Mensagem"
+                area
+                value={message}
+                error={errors.message}
+                onChange={setMessage}
+              />
+              <UploadBox onFiles={upload} />
+              {files.map((file) => (
+                <FileRow
+                  key={file.id}
+                  name={file.name}
+                  meta={fileMeta(file)}
+                  onRemove={() => remove(file.id, file.name)}
+                />
+              ))}
+              <Banner title="O cliente verá a entrega pelo link do projeto.">
+                Depois de publicada, a entrega não pode ser alterada.
+              </Banner>
+              <div className="form-actions">
+                <Button type="submit">{revising ? "Publicar revisão" : "Publicar entrega"}</Button>
+              </div>
+            </form>
+          ) : (
+            latest && (
+              <section className="form-surface">
+                <h2 className="surface-title">{`Entrega ${latest.number} · ${latest.title}`}</h2>
+                {latest.message && <p>{latest.message}</p>}
+                {latest.files.map((file) => (
+                  <FileRow key={file.id} name={file.name} meta={fileMeta(file)} />
+                ))}
+              </section>
+            )
+          )}
+          <aside className="page-aside">
+            <section className="aside-card" aria-labelledby="history-title">
+              <h2 id="history-title">Entregas publicadas</h2>
+              {deliveries.published.length === 0 ? (
+                <p>
+                  Nenhuma entrega publicada ainda. A primeira aparece aqui assim que você publicar.
+                </p>
+              ) : (
+                <ol className="aside-activity">
+                  {deliveries.published.map((delivery) => (
+                    <li key={delivery.number} data-tone={responseTone(delivery.response)}>
+                      <strong>Entrega {delivery.number}</strong>
+                      <span>{delivery.title}</span>
+                      <small>
+                        {responseLabel(delivery.response)} · {day(delivery.publishedAt)}
+                      </small>
+                      {canPublish &&
+                        delivery.files.map((file) => <small key={file.id}>{file.name}</small>)}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          </aside>
+        </div>
+      )}
     </>
   );
 }
+
+type Response = Deliveries["published"][number]["response"];
+
+const responseLabel = (response: Response) =>
+  !response ? "Aguardando cliente" : response.kind === "approve" ? "Aprovada" : "Ajuste pedido";
+
+const responseTone = (response: Response) =>
+  !response ? undefined : response.kind === "approve" ? "success" : "warning";

@@ -11,6 +11,7 @@ import {
 } from "@/api";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { amountMask, amountText, money, parseAmount } from "@/format";
+import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Banner, Button, Field, Section } from "@/ui";
 
@@ -99,7 +100,7 @@ export function PaymentPlan({ projectId, readOnly }: { projectId: string; readOn
   }
 
   return (
-    <Section label="04 / Investimento e plano de pagamento">
+    <Section id="investimento" label="04 / Investimento e plano de pagamento">
       {loadFailed && (
         <Banner title="Não foi possível carregar o plano de pagamento." tone="danger" />
       )}
@@ -150,89 +151,83 @@ export function PaymentPlan({ projectId, readOnly }: { projectId: string; readOn
         </span>
       </div>
       <div className="payment-list">
+        {rows.length > 0 && (
+          <div className="payment-columns" aria-hidden="true">
+            <span />
+            <span>Tipo</span>
+            <span>Quando cobrar</span>
+            <span>Percentual</span>
+            <span className="payment-columns-end">Valor</span>
+            <span />
+          </div>
+        )}
         {rows.map((row, index) => (
-          <article className="payment-card" key={row.key}>
-            <div className="payment-card-title">
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <strong>{paymentKindLabels[row.kind]}</strong>
-              {!readOnly && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remover ${paymentKindLabels[row.kind]}`}
-                  onClick={() => edit(rows.filter((item) => item.key !== row.key))}
-                >
-                  <Trash2 size={16} />
-                </Button>
-              )}
+          <article className="payment-row" key={row.key}>
+            <span className="payment-index">{String(index + 1).padStart(2, "0")}</span>
+            <NativeSelect
+              aria-label={`Tipo do pagamento ${index + 1}`}
+              value={row.kind}
+              disabled={readOnly}
+              onChange={(e) => {
+                const kind = choose(paymentKindLabels, e.target.value);
+                if (kind) update(row.key, { kind });
+              }}
+            >
+              {Object.entries(paymentKindLabels).map(([kind, label]) => (
+                <NativeSelectOption key={kind} value={kind}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <NativeSelect
+              aria-label={`Quando cobrar o pagamento ${index + 1}`}
+              value={row.trigger}
+              disabled={readOnly}
+              onChange={(e) => {
+                const trigger = choose(paymentTriggerLabels, e.target.value);
+                if (trigger) update(row.key, { trigger });
+              }}
+            >
+              {Object.entries(paymentTriggerLabels).map(([trigger, label]) => (
+                <NativeSelectOption key={trigger} value={trigger}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+            <div className="payment-percent">
+              <Slider
+                min={0}
+                max={100}
+                step={5}
+                value={[row.percent]}
+                disabled={readOnly}
+                onValueChange={([percent]) => {
+                  if (percent !== undefined) update(row.key, { percent });
+                }}
+                aria-label={`Percentual de ${paymentKindLabels[row.kind]}`}
+              />
+              <strong>{row.percent}%</strong>
             </div>
-            <div className="payment-grid">
-              <div className="field">
-                <label htmlFor={`payment-kind-${row.key}`}>Tipo</label>
-                <NativeSelect
-                  id={`payment-kind-${row.key}`}
-                  value={row.kind}
-                  disabled={readOnly}
-                  onChange={(e) => {
-                    const kind = choose(paymentKindLabels, e.target.value);
-                    if (kind) update(row.key, { kind });
-                  }}
-                >
-                  {Object.entries(paymentKindLabels).map(([kind, label]) => (
-                    <NativeSelectOption key={kind} value={kind}>
-                      {label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </div>
-              <div className="field">
-                <label htmlFor={`payment-trigger-${row.key}`}>Quando cobrar</label>
-                <NativeSelect
-                  id={`payment-trigger-${row.key}`}
-                  value={row.trigger}
-                  disabled={readOnly}
-                  onChange={(e) => {
-                    const trigger = choose(paymentTriggerLabels, e.target.value);
-                    if (trigger) update(row.key, { trigger });
-                  }}
-                >
-                  {Object.entries(paymentTriggerLabels).map(([trigger, label]) => (
-                    <NativeSelectOption key={trigger} value={trigger}>
-                      {label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </div>
-            </div>
-            <div className="payment-split">
-              <div className="percent-control">
-                <div>
-                  <span>Percentual</span>
-                  <strong>{row.percent}%</strong>
-                </div>
-                <Slider
-                  min={0}
-                  max={100}
-                  step={5}
-                  value={[row.percent]}
-                  disabled={readOnly}
-                  onValueChange={([percent]) => {
-                    if (percent !== undefined) update(row.key, { percent });
-                  }}
-                  aria-label={`Percentual de ${paymentKindLabels[row.kind]}`}
-                />
-              </div>
-              <div className="payment-value">
-                <small>VALOR</small>
-                <strong>{money.format((values[index] ?? 0) / 100)}</strong>
-              </div>
-            </div>
-            <Field
-              label="Data ou condição"
+            <strong className="payment-amount">{money.format((values[index] ?? 0) / 100)}</strong>
+            {readOnly ? (
+              <span />
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Remover ${paymentKindLabels[row.kind]}`}
+                onClick={() => edit(rows.filter((item) => item.key !== row.key))}
+              >
+                <Trash2 size={16} />
+              </Button>
+            )}
+            <Input
+              className="payment-due"
+              aria-label={`Data ou condição do pagamento ${index + 1}`}
               value={row.due}
               disabled={readOnly}
-              onChange={(due) => update(row.key, { due })}
-              placeholder="Ex.: 5 dias após a aprovação"
+              onChange={(e) => update(row.key, { due: e.target.value })}
+              placeholder="Data ou condição — ex.: 5 dias após a aprovação"
             />
           </article>
         ))}

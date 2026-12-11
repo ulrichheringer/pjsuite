@@ -212,7 +212,8 @@ test("edit form saves the changes without the structure", async () => {
   await user.type(name, "Marca nova");
   await user.selectOptions(screen.getByLabelText("Cliente"), "Ana Lima");
   await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/projetos/5/montagem"));
+  expect(await screen.findByText("Detalhes salvos.")).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe("/projetos/5");
   const put = fetchSpy.mock.calls.find(([, init]) => init?.method === "PUT")!;
   expect(put[0]).toBe("/api/projects/5");
   const body = JSON.parse(String(put[1]?.body));

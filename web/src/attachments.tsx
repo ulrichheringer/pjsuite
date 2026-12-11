@@ -82,7 +82,7 @@ export function Attachments({ projectId, readOnly }: { projectId: string; readOn
   }
 
   return (
-    <Section label="05 / Anexos">
+    <Section id="anexos" label="05 / Anexos">
       {loadFailed && <Banner title="Não foi possível carregar os anexos." tone="danger" />}
       {problem && <Banner title={problem} tone="danger" />}
       {!readOnly && <UploadBox onFiles={upload} />}

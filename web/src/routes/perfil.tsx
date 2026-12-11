@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
 import {
   areas,
   getProfile,
@@ -10,7 +9,17 @@ import {
   type ProfileInput,
 } from "@/api";
 import { phoneMask } from "@/format";
-import { Avatar, Banner, Button, Choice, Field, Loading, PageHeading, UploadBox } from "@/ui";
+import {
+  Avatar,
+  Banner,
+  Button,
+  Choice,
+  ClientGlimpse,
+  Field,
+  Loading,
+  PageHeading,
+  UploadBox,
+} from "@/ui";
 
 export const Route = createFileRoute("/perfil")({ component: ProfilePage });
 
@@ -98,91 +107,100 @@ function ProfilePage() {
         </Banner>
       )}
       {saved && <Banner title="Perfil salvo." tone="success" />}
-      <form className="form-surface" onSubmit={submit} noValidate>
-        <div className="profile-banner">
-          <Avatar
-            size="large"
-            name={form.name}
-            src={avatarVersion === null ? undefined : `/api/profile/avatar?v=${avatarVersion}`}
-          />
-          <div>
-            <h3>{form.name}</h3>
-            <p>Seu nome acompanha cada projeto.</p>
+      <div className="page-split">
+        <form className="form-surface" onSubmit={submit} noValidate>
+          <div className="profile-banner">
+            <Avatar
+              size="large"
+              name={form.name}
+              src={avatarVersion === null ? undefined : `/api/profile/avatar?v=${avatarVersion}`}
+            />
+            <div>
+              <h3>{form.name}</h3>
+              <p>Seu nome acompanha cada projeto.</p>
+            </div>
+            <UploadBox
+              title={avatarVersion === null ? "Enviar foto" : "Trocar foto"}
+              hint="PNG, JPG ou WebP · até 2 MB"
+              accept="image/png,image/jpeg,image/webp"
+              multiple={false}
+              compact
+              onFiles={upload}
+            />
           </div>
-          <UploadBox
-            title={avatarVersion === null ? "Enviar foto" : "Trocar foto"}
-            hint="PNG, JPG ou WebP · até 2 MB"
-            accept="image/png,image/jpeg,image/webp"
-            multiple={false}
-            compact
-            onFiles={upload}
-          />
-        </div>
-        {avatarError && (
-          <Banner title="Foto não enviada." tone="danger">
-            {avatarError}
-          </Banner>
-        )}
-        <div className="two-col">
-          <Field
-            label="Nome profissional"
-            value={form.name}
-            onChange={set("name")}
-            error={errors.name}
-            required
-          />
-          <Field label="Nome do negócio" value={form.businessName} onChange={set("businessName")} />
-          <Field
-            label="E-mail de contato"
-            type="email"
-            value={form.contactEmail}
-            onChange={set("contactEmail")}
-            error={errors.contactEmail}
-            required
-          />
-          <Field
-            label="Telefone"
-            type="tel"
-            inputMode="tel"
-            placeholder="(11) 98765-4321"
-            mask={phoneMask}
-            value={form.phone}
-            onChange={set("phone")}
-          />
-          <Choice
-            label="Área de atuação"
-            options={areas}
-            value={form.area}
-            onChange={set("area")}
-          />
-          <Field
-            label="Cidade"
-            placeholder="São Paulo, SP"
-            value={form.city}
-            onChange={set("city")}
-          />
-        </div>
-        <Field
-          label="Apresentação curta"
-          hint="Aparece para o cliente junto com o projeto."
-          value={form.bio}
-          onChange={set("bio")}
-          area
-        />
-        <div className="form-actions">
-          {saved ? (
-            <Button type="button" onClick={() => navigate({ to: "/inicio" })}>
-              Continuar
-              <ArrowRight />
-            </Button>
-          ) : (
-            <Button type="submit" disabled={pending}>
-              {pending ? "Salvando…" : "Salvar perfil e continuar"}
-              <ArrowRight />
-            </Button>
+          {avatarError && (
+            <Banner title="Foto não enviada." tone="danger">
+              {avatarError}
+            </Banner>
           )}
-        </div>
-      </form>
+          <div className="two-col">
+            <Field
+              label="Nome profissional"
+              value={form.name}
+              onChange={set("name")}
+              error={errors.name}
+              required
+            />
+            <Field
+              label="Nome do negócio"
+              value={form.businessName}
+              onChange={set("businessName")}
+            />
+            <Field
+              label="E-mail de contato"
+              type="email"
+              value={form.contactEmail}
+              onChange={set("contactEmail")}
+              error={errors.contactEmail}
+              required
+            />
+            <Field
+              label="Telefone"
+              type="tel"
+              inputMode="tel"
+              placeholder="(11) 98765-4321"
+              mask={phoneMask}
+              value={form.phone}
+              onChange={set("phone")}
+            />
+            <Choice
+              label="Área de atuação"
+              options={areas}
+              value={form.area}
+              onChange={set("area")}
+            />
+            <Field
+              label="Cidade"
+              placeholder="São Paulo, SP"
+              value={form.city}
+              onChange={set("city")}
+            />
+          </div>
+          <Field
+            label="Apresentação curta"
+            hint="Aparece para o cliente junto com o projeto."
+            value={form.bio}
+            onChange={set("bio")}
+            area
+          />
+          <div className="form-actions">
+            <Button type="submit" disabled={pending}>
+              {pending ? "Salvando…" : "Salvar perfil"}
+            </Button>
+          </div>
+        </form>
+        <aside className="page-aside">
+          <section className="aside-card" aria-labelledby="glimpse-title">
+            <h2 id="glimpse-title">Como o cliente vê você</h2>
+            <p>Nome, área e cidade aparecem no topo do link que o cliente recebe.</p>
+            <ClientGlimpse
+              name={form.businessName || form.name}
+              detail={[form.area, form.city].filter(Boolean).join(" · ")}
+              avatar={avatarVersion === null ? undefined : `/api/profile/avatar?v=${avatarVersion}`}
+            />
+          </section>
+        </aside>
+      </div>
     </>
   );
 }
