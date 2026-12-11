@@ -44,6 +44,7 @@ type portalView struct {
 	Signature   *receipt          `json:"signature"`
 	Progress    *[]portalProgress `json:"progress,omitempty"`
 	Deliveries  *[]portalDelivery `json:"deliveries,omitempty"`
+	Branding    bool              `json:"branding"`
 }
 
 func linkInvalid(c *echo.Context) error {
@@ -93,8 +94,11 @@ func (s *server) getPortal(c *echo.Context) error {
 		return err
 	}
 	view.Content = json.RawMessage(content)
+	ctx := c.Request().Context()
+	if view.Branding, err = s.portalBranding(ctx, projectID); err != nil {
+		return err
+	}
 	if view.Status == "signed" {
-		ctx := c.Request().Context()
 		if view.Progress, err = s.loadProgress(ctx, projectID); err != nil {
 			return err
 		}

@@ -6,7 +6,7 @@ Monorepo. `web/`: React 19 SPA on Vite+ (`vite-plus`, local), pnpm workspaces, T
 
 All from repo root (pnpm workspaces `web`, `server`; tasks run via `vp run`; `pnpm install --no-frozen-lockfile` when changing deps locally).
 
-- dev: `pnpm run dev` (web :5173 proxies `/api` to server :8080; env `PJSUITE_ADDR`, `PJSUITE_DB` default `pjsuite.db`; attachments go to `PJSUITE_FILES` default `files/`, or R2 when all of `PJSUITE_R2_ACCOUNT_ID`, `PJSUITE_R2_ACCESS_KEY_ID`, `PJSUITE_R2_SECRET_ACCESS_KEY`, `PJSUITE_R2_BUCKET` are set; partial R2 config fails startup)
+- dev: `pnpm run dev` (web :5173 proxies `/api` to server :8080; env `PJSUITE_ADDR`, `PJSUITE_DB` default `pjsuite.db`, `PJSUITE_ADMIN_EMAILS` comma-separated admin logins; attachments go to `PJSUITE_FILES` default `files/`, or R2 when all of `PJSUITE_R2_ACCOUNT_ID`, `PJSUITE_R2_ACCESS_KEY_ID`, `PJSUITE_R2_SECRET_ACCESS_KEY`, `PJSUITE_R2_BUCKET` are set; partial R2 config fails startup)
 - check: `pnpm run check` (oxfmt + oxlint + gofumpt + go vet); typecheck: `cd web && pnpm exec tsc --noEmit`
 - test: `pnpm run test` (vitest in web, `go test` in server); single Go test: `cd server && go test ./internal/... -run Name`
 - build: `pnpm run build` (web builds into `server/internal/webui/dist`, then `server/bin/pjsuite` embeds it; the committed `dist/index.html` is a placeholder — don't commit the built one)

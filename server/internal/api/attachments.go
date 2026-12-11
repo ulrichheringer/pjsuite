@@ -61,6 +61,13 @@ func (s *server) saveUpload(c *echo.Context, record func(ctx context.Context, u 
 	if header.Size > maxAttachmentBytes {
 		return echo.ErrStatusRequestEntityTooLarge
 	}
+	msg, err := s.storageLimit(c.Request().Context(), userIDOf(c), header.Size)
+	if err != nil {
+		return err
+	}
+	if msg != "" {
+		return planRequired(c, msg)
+	}
 	file, err := header.Open()
 	if err != nil {
 		return err
