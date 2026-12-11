@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button, Logo } from "@/ui";
 import "@/landing.css";
@@ -21,27 +21,20 @@ function scrollToSection(id: string) {
 
 export function SectionLink({
   to,
-  className,
   current,
-  children,
-}: {
-  to: string;
-  className?: string;
-  current?: boolean;
-  children: ReactNode;
-}) {
-  function go(e: MouseEvent) {
-    if (scrollToSection(to)) e.preventDefault();
-  }
+  onClick,
+  ...props
+}: ComponentProps<"a"> & { to: string; current?: boolean }) {
   return (
     <a
+      {...props}
       href={to ? `/#${to}` : "/"}
-      className={className}
       aria-current={current ? "true" : undefined}
-      onClick={go}
-    >
-      {children}
-    </a>
+      onClick={(e) => {
+        onClick?.(e);
+        if (scrollToSection(to)) e.preventDefault();
+      }}
+    />
   );
 }
 
