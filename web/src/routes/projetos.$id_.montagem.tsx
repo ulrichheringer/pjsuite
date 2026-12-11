@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, ChevronUp, EyeOff, Pencil, Plus, Save } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  EyeOff,
+  Pencil,
+  Plus,
+  Save,
+} from "lucide-react";
 import {
   createStage,
   deleteStage,
@@ -21,6 +30,34 @@ import { StageDialog } from "@/stage-dialog";
 import { PaymentPlan } from "@/payment-plan";
 import { Attachments } from "@/attachments";
 import { Banner, Button, Field, Loading, Section, PageHeading } from "@/ui";
+
+const sections = [
+  { id: "escopo", label: "Escopo" },
+  { id: "etapas", label: "Etapas e entregáveis" },
+  { id: "resultado", label: "Resultado final" },
+  { id: "investimento", label: "Investimento" },
+  { id: "anexos", label: "Anexos" },
+] as const;
+
+function useActiveSection(ready: boolean) {
+  const [active, setActive] = useState<string>(sections[0].id);
+  useEffect(() => {
+    if (!ready || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible) setActive(visible.target.id);
+      },
+      { rootMargin: "-96px 0px -60% 0px" },
+    );
+    for (const { id } of sections) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, [ready]);
+  return active;
+}
 
 export const Route = createFileRoute("/projetos/$id_/montagem")({ component: BuilderPage });
 
@@ -106,6 +143,7 @@ function BuilderPage() {
   const [dialog, setDialog] = useState<{ stage?: Stage }>();
   const [dialogErrors, setDialogErrors] = useState<FieldErrors>({});
   const [dialogProblem, setDialogProblem] = useState<string>();
+  const active = useActiveSection(!!project);
 
   useEffect(() => {
     Promise.all([getProject(id), listStages(id)]).then(([current, list]) => {
@@ -196,9 +234,9 @@ function BuilderPage() {
         </Banner>
       )}
       {saved && <Banner title="Montagem salva." tone="success" />}
-      <div className="editor-layout">
+      <div className="page-split">
         <div className="stack">
-          <Section label="01 / Escopo">
+          <Section id="escopo" label="01 / Escopo">
             <Field
               label="O que será feito e qual resultado deve ser alcançado?"
               area
@@ -208,7 +246,7 @@ function BuilderPage() {
               onChange={(scope) => change({ scope })}
             />
           </Section>
-          <Section label="02 / Etapas, tarefas e entregáveis">
+          <Section id="etapas" label="02 / Etapas, tarefas e entregáveis">
             <p className="section-intro">
               Crie quantas etapas precisar. Cada uma pode ter data, período, duração relativa ou
               apenas um marco de conclusão.
@@ -237,7 +275,7 @@ function BuilderPage() {
               </button>
             )}
           </Section>
-          <Section label="03 / Resultado final">
+          <Section id="resultado" label="03 / Resultado final">
             <Field
               label="O que encerra o projeto?"
               area
@@ -250,22 +288,42 @@ function BuilderPage() {
           <PaymentPlan projectId={id} readOnly={project.archived} />
           <Attachments projectId={id} readOnly={project.archived} />
         </div>
-        <aside className="editor-side">
-          <Section label="Estrutura do projeto">
-            <div className="builder-summary">
-              <span>
-                <strong>{stages.length}</strong> etapas
-              </span>
-              <span>
-                <strong>{stages.reduce((total, stage) => total + stage.tasks.length, 0)}</strong>{" "}
-                tarefas
-              </span>
-            </div>
-            <p className="small">
-              A estrutura não é fixa. Você pode voltar e ajustar tudo antes de finalizar o contrato.
-            </p>
-          </Section>
-          <Section label="Notas internas">
+        <aside className="page-aside" data-collapse-nav>
+          <nav className="aside-card" aria-label="Seções da montagem">
+            <h2>Nesta página</h2>
+            <ol className="section-nav">
+              {sections.map((section, i) => {
+                const done =
+                  section.id === "escopo"
+                    ? !!text.scope.trim()
+                    : section.id === "etapas"
+                      ? stages.length > 0
+                      : section.id === "resultado"
+                        ? !!text.outcome.trim()
+                        : false;
+                return (
+                  <li key={section.id}>
+                    <a
+                      href={`#${section.id}`}
+                      data-active={active === section.id}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        document
+                          .getElementById(section.id)
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                    >
+                      <span data-done={done}>{done ? <Check size={12} /> : i + 1}</span>
+                      {section.label}
+                      {section.id === "etapas" && <small>{stages.length}</small>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+          <section className="aside-card" aria-labelledby="notes-title">
+            <h2 id="notes-title">Notas internas</h2>
             <Field
               label="Só você vê"
               area
@@ -274,17 +332,17 @@ function BuilderPage() {
               disabled={project.archived}
               onChange={(notes) => change({ notes })}
             />
-            <p className="small">
-              <EyeOff size={14} /> Oculto do cliente por padrão.
+            <p className="aside-hint">
+              <EyeOff size={14} /> Nunca aparece para o cliente.
             </p>
-          </Section>
+          </section>
           {!project.archived && (
-            <div className="editor-side-actions">
-              <Button className="full" disabled={pending} onClick={save}>
+            <div className="aside-buttons">
+              <Button disabled={pending} onClick={save}>
                 <Save />
                 {pending ? "Salvando…" : "Salvar rascunho"}
               </Button>
-              <Button asChild variant="outline" className="full">
+              <Button asChild variant="outline">
                 <Link to="/projetos/$id/visibilidade" params={{ id }}>
                   Próximo: visibilidade
                   <ArrowRight />

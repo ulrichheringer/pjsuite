@@ -65,14 +65,7 @@ function ExecutionPage() {
       <PageHeading
         title="Execução"
         description="Marque tarefas, avance cada etapa e guarde os arquivos de trabalho."
-      >
-        <Button asChild>
-          <Link to="/projetos/$id/entrega" params={{ id }}>
-            <Send />
-            Publicar entrega
-          </Link>
-        </Button>
-      </PageHeading>
+      />
       {loadFailed && (
         <Banner title="Não foi possível carregar a execução." tone="danger">
           Tente novamente em instantes.
@@ -86,31 +79,72 @@ function ExecutionPage() {
           description="As etapas do contrato assinado aparecem aqui."
         />
       )}
-      {!!tasks.length && (
-        <div className="exec-progress" aria-label="Progresso das tarefas">
-          <div>
-            <strong>
-              {done} de {tasks.length} tarefas concluídas
-            </strong>
-            <span>{Math.round((done / tasks.length) * 100)}%</span>
+      {!!stages?.length && (
+        <div className="page-split">
+          <div className="stage-stack">
+            {stages.map((stage, index) => (
+              <StageCard
+                key={stage.id}
+                index={index}
+                projectId={id}
+                stage={stage}
+                run={run}
+                onProblem={setProblem}
+              />
+            ))}
           </div>
-          <span className="exec-progress-bar">
-            <span style={{ width: `${(done / tasks.length) * 100}%` }} />
-          </span>
+          <aside className="page-aside" data-lead>
+            <nav className="aside-card" aria-label="Etapas da execução">
+              <h2>Progresso</h2>
+              {!!tasks.length && (
+                <div className="exec-progress" aria-label="Progresso das tarefas">
+                  <div>
+                    <strong>
+                      {done} de {tasks.length} tarefas concluídas
+                    </strong>
+                    <span>{Math.round((done / tasks.length) * 100)}%</span>
+                  </div>
+                  <span className="exec-progress-bar">
+                    <span style={{ width: `${(done / tasks.length) * 100}%` }} />
+                  </span>
+                </div>
+              )}
+              <ol className="section-nav">
+                {stages.map((stage, index) => (
+                  <li key={stage.id}>
+                    <a
+                      href={`#etapa-${stage.id}`}
+                      data-active={stage.status === "in_progress"}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        document
+                          .getElementById(`etapa-${stage.id}`)
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                    >
+                      <span data-done={stage.status === "done"}>
+                        {stage.status === "done" ? <Check size={12} /> : index + 1}
+                      </span>
+                      {stage.name}
+                      <small>
+                        {stage.tasks.filter((task) => task.done).length}/{stage.tasks.length}
+                      </small>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            <div className="aside-buttons">
+              <Button asChild>
+                <Link to="/projetos/$id/entrega" params={{ id }}>
+                  <Send />
+                  Publicar entrega
+                </Link>
+              </Button>
+            </div>
+          </aside>
         </div>
       )}
-      <div className="stage-stack">
-        {stages?.map((stage, index) => (
-          <StageCard
-            key={stage.id}
-            index={index}
-            projectId={id}
-            stage={stage}
-            run={run}
-            onProblem={setProblem}
-          />
-        ))}
-      </div>
     </>
   );
 }
@@ -154,7 +188,7 @@ function StageCard({
   }
 
   return (
-    <section className="surface stage-card" data-status={stage.status}>
+    <section className="surface stage-card" id={`etapa-${stage.id}`} data-status={stage.status}>
       <header className="stage-card-head">
         <span className={`phase-number ${stage.status === "done" ? "done" : ""}`}>
           {stage.status === "done" ? <Check size={14} /> : String(index + 1).padStart(2, "0")}

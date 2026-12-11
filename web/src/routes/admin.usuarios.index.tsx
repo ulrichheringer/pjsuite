@@ -43,7 +43,11 @@ function AdminUsers() {
 
   return (
     <>
-      <PageHeading title="Usuários" />
+      <PageHeading
+        eyebrow="ADMINISTRAÇÃO"
+        title="Usuários"
+        description="Contas, planos e acessos de cada profissional."
+      />
       <AdminTabs />
       <div className="admin-toolbar">
         <label className="admin-search">

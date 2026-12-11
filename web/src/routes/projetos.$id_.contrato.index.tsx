@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Circle } from "lucide-react";
-import { finalizeContract, getClientView, getProject, type ClientView } from "@/api";
+import { finalizeContract, getClientView, getProject, listVersions, type ClientView } from "@/api";
 import { ContractPaper } from "@/contract-paper";
 import { Banner, Button, Loading, PageHeading } from "@/ui";
 
@@ -25,13 +25,19 @@ function ContractPage() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    Promise.all([getProject(id), getClientView(id)]).then(([project, preview]) => {
+    Promise.all([getProject(id), getClientView(id)]).then(async ([project, preview]) => {
       if (project.kind === "unauthorized" || preview.kind === "unauthorized") {
         return navigate({ to: "/entrar" });
       }
       if (project.kind !== "ok" || preview.kind !== "ok") return setLoadFailed(true);
       if (project.value.status !== "draft") {
-        return navigate({ to: "/projetos/$id/contrato/$version", params: { id, version: "1" } });
+        const versions = await listVersions(id);
+        const latest = versions.kind === "ok" ? (versions.value.versions[0]?.number ?? 1) : 1;
+        return navigate({
+          to: "/projetos/$id/contrato/$version",
+          params: { id, version: String(latest) },
+          replace: true,
+        });
       }
       setView(preview.value);
     });
@@ -79,23 +85,29 @@ function ContractPage() {
         A versão final preserva escopo, valor e condições. Alterações posteriores geram uma nova
         versão.
       </Banner>
-      <div className="contract-layout">
+      <div className="page-split">
         <ContractPaper view={view} version={1} />
-        <aside className="surface contract-aside">
-          <h2>Conferência final</h2>
-          {checklist(view).map(({ label, done }) => (
-            <p className="check-line" key={label}>
-              {done ? <Check size={16} /> : <Circle size={16} />}
-              {label}
-            </p>
-          ))}
-          <p className="small">
+        <aside className="page-aside">
+          <section className="aside-card" aria-labelledby="check-title">
+            <h2 id="check-title">Conferência final</h2>
+            <ol className="aside-steps">
+              {checklist(view).map(({ label, done }) => (
+                <li key={label} data-state={done ? "done" : undefined}>
+                  <span>{done ? <Check size={14} /> : <Circle size={10} />}</span>
+                  <div>
+                    <strong>{label}</strong>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Button disabled={pending} onClick={finalize}>
+              {pending ? "Finalizando…" : "Finalizar projeto"}
+              <ArrowRight />
+            </Button>
+          </section>
+          <p className="aside-note">
             Texto demonstrativo. O conteúdo contratual definitivo será definido na implementação.
           </p>
-          <Button className="full" disabled={pending} onClick={finalize}>
-            {pending ? "Finalizando…" : "Finalizar projeto"}
-            <ArrowRight />
-          </Button>
         </aside>
       </div>
     </>

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { adjustDelivery, type FieldErrors, type Portal } from "@/api";
-import { PortalPage, openDelivery } from "@/portal";
+import { ActionLayout, PortalPage, openDelivery } from "@/portal";
 import { Banner, Button, Field } from "@/ui";
 
 export const Route = createFileRoute("/p/$token_/ajuste")({ component: AdjustPage });
@@ -14,10 +14,17 @@ function AdjustPage() {
     <PortalPage token={token}>
       {(portal) => {
         const delivery = openDelivery(portal);
-        return delivery ? (
-          <AdjustForm token={token} delivery={delivery} />
-        ) : (
-          <Banner title={closedTitle} tone="danger" />
+        return (
+          <ActionLayout
+            portal={portal}
+            next="O profissional recebe o seu pedido e publica uma nova versão da entrega por este mesmo link."
+          >
+            {delivery ? (
+              <AdjustForm token={token} delivery={delivery} />
+            ) : (
+              <Banner title={closedTitle} tone="danger" />
+            )}
+          </ActionLayout>
         );
       }}
     </PortalPage>

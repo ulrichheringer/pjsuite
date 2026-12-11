@@ -189,7 +189,11 @@ function PlanPage() {
 
   return (
     <>
-      <PageHeading title="Plano" />
+      <PageHeading
+        eyebrow="CONTA"
+        title="Plano"
+        description="Seu plano, o uso da conta e a cobrança, sem letras miúdas."
+      />
       <StatusHero state={state} />
       {redeemed && <Banner title="Cupom aplicado." tone="success" />}
       {request && <PendingOrder request={request} />}

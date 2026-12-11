@@ -12,7 +12,7 @@ import {
 import { FlowVisual, flow, flowLabels } from "@/flow";
 import { phoneMask } from "@/format";
 import { requestTour } from "@/tour";
-import { Avatar, Button, Field, Loading, Logo } from "@/ui";
+import { Button, ClientGlimpse, Field, Loading, Logo } from "@/ui";
 import "@/landing.css";
 
 export const Route = createFileRoute("/boas-vindas")({ component: Welcome });
@@ -208,23 +208,10 @@ function Welcome() {
             </div>
             <aside className="client-glimpse" aria-label="Prévia do link do cliente">
               <span className="eyebrow">PRÉVIA DO LINK DO CLIENTE</span>
-              <div className="glimpse-card">
-                <div className="glimpse-head">
-                  <Avatar name={profile.businessName || profile.name} />
-                  <div>
-                    <strong>{profile.businessName || profile.name}</strong>
-                    <small>{[profile.area, profile.city].filter(Boolean).join(" · ")}</small>
-                  </div>
-                </div>
-                <span className="eyebrow">PROPOSTA · VERSÃO 1</span>
-                <h3>Ensaio de marca</h3>
-                <div className="glimpse-lines">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <span className="mini-button">Assinar contrato</span>
-              </div>
+              <ClientGlimpse
+                name={profile.businessName || profile.name}
+                detail={[profile.area, profile.city].filter(Boolean).join(" · ")}
+              />
             </aside>
           </div>
         )}

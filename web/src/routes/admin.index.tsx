@@ -42,7 +42,11 @@ function AdminHome() {
 
   return (
     <>
-      <PageHeading title="Admin" />
+      <PageHeading
+        eyebrow="ADMINISTRAÇÃO"
+        title="Admin"
+        description="Receita, assinantes e pedidos de plano em um só lugar."
+      />
       <AdminTabs />
       {failed ? (
         <Banner title="Não foi possível carregar o resumo." tone="danger">

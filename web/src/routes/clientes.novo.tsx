@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Link2, Lock, UserRound } from "lucide-react";
 import { createClient, type FieldErrors } from "@/api";
 import { ClientFields, emptyClient } from "@/client-fields";
 import { Banner, Button, PageHeading } from "@/ui";
@@ -43,17 +43,53 @@ function NewClientPage() {
           Seus dados foram mantidos. Confira os campos e tente novamente.
         </Banner>
       )}
-      <form className="form-surface" onSubmit={submit} noValidate>
-        <ClientFields value={form} errors={errors} onChange={setForm} />
-        <div className="form-actions">
-          <Button variant="outline" asChild>
-            <Link to="/clientes">Cancelar</Link>
-          </Button>
-          <Button type="submit" disabled={pending}>
-            {pending ? "Salvando…" : "Criar cliente"}
-          </Button>
-        </div>
-      </form>
+      <div className="page-split">
+        <form className="form-surface" onSubmit={submit} noValidate>
+          <ClientFields value={form} errors={errors} onChange={setForm} />
+          <div className="form-actions">
+            <Button variant="outline" asChild>
+              <Link to="/clientes">Cancelar</Link>
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Salvando…" : "Criar cliente"}
+            </Button>
+          </div>
+        </form>
+        <aside className="page-aside">
+          <section className="aside-card" aria-labelledby="client-help">
+            <h2 id="client-help">Bom saber</h2>
+            <ol className="aside-steps">
+              <li>
+                <span>
+                  <UserRound size={14} />
+                </span>
+                <div>
+                  <strong>Só o nome é obrigatório</strong>
+                  <small>E-mail e telefone ajudam a enviar o link e a combinar detalhes.</small>
+                </div>
+              </li>
+              <li>
+                <span>
+                  <Link2 size={14} />
+                </span>
+                <div>
+                  <strong>Sem conta para o cliente</strong>
+                  <small>Ele acessa tudo por um link seguro, sem senha.</small>
+                </div>
+              </li>
+              <li>
+                <span>
+                  <Lock size={14} />
+                </span>
+                <div>
+                  <strong>Observações são suas</strong>
+                  <small>Notas internas nunca aparecem para o cliente.</small>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </aside>
+      </div>
     </>
   );
 }

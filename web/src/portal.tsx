@@ -6,6 +6,45 @@ import { dateTime } from "@/format";
 import { Banner, Blank, Journey, Loading, Logo } from "@/ui";
 import { portalJourney } from "@/journey";
 
+export function ActionLayout({
+  portal,
+  next,
+  children,
+}: {
+  portal: Portal;
+  next: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="page-split">
+      <div className="main-column">{children}</div>
+      <aside className="page-aside">
+        <section className="aside-card" aria-labelledby="about-title">
+          <h2 id="about-title">Sobre este projeto</h2>
+          <dl className="aside-facts">
+            <div>
+              <dt>Projeto</dt>
+              <dd>{portal.content.project}</dd>
+            </div>
+            <div>
+              <dt>Profissional</dt>
+              <dd>{portal.content.professional.name}</dd>
+            </div>
+            <div>
+              <dt>Versão</dt>
+              <dd>{portal.version}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="aside-card" aria-labelledby="next-title">
+          <h2 id="next-title">Depois de enviar</h2>
+          <p>{next}</p>
+        </section>
+      </aside>
+    </div>
+  );
+}
+
 export function openDelivery(portal: Portal) {
   const latest = portal.deliveries?.[0];
   return latest && !latest.response && !portal.completedAt ? latest : undefined;

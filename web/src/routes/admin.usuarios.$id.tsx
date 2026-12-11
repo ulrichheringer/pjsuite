@@ -109,7 +109,7 @@ function AdminUserPage() {
 
   return (
     <>
-      <PageHeading title={user.name} description={user.email} />
+      <PageHeading eyebrow="ADMINISTRAÇÃO" title={user.name} description={user.email} />
       <AdminTabs />
       <section className="surface plan-current" aria-label="Acesso atual">
         <div>
