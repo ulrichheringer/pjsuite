@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AvisosRouteImport } from './routes/avisos'
+import { Route as BoasVindasRouteImport } from './routes/boas-vindas'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PlanoRouteImport } from './routes/plano'
+import { Route as PrecosRouteImport } from './routes/precos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCuponsRouteImport } from './routes/admin.cupons'
 import { Route as AdminPlanosRouteImport } from './routes/admin.planos'
@@ -23,6 +25,7 @@ import { Route as ClientesIndexRouteImport } from './routes/clientes.index'
 import { Route as ClientesIdRouteImport } from './routes/clientes.$id'
 import { Route as ClientesNovoRouteImport } from './routes/clientes.novo'
 import { Route as PTokenRouteImport } from './routes/p.$token'
+import { Route as PlanoAssinarRouteImport } from './routes/plano_.assinar'
 import { Route as ProjetosIndexRouteImport } from './routes/projetos.index'
 import { Route as ProjetosIdRouteImport } from './routes/projetos.$id'
 import { Route as ProjetosNovoRouteImport } from './routes/projetos.novo'
@@ -57,6 +60,11 @@ const AvisosRoute = AvisosRouteImport.update({
   path: '/avisos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BoasVindasRoute = BoasVindasRouteImport.update({
+  id: '/boas-vindas',
+  path: '/boas-vindas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CadastroRoute = CadastroRouteImport.update({
   id: '/cadastro',
   path: '/cadastro',
@@ -80,6 +88,11 @@ const PerfilRoute = PerfilRouteImport.update({
 const PlanoRoute = PlanoRouteImport.update({
   id: '/plano',
   path: '/plano',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrecosRoute = PrecosRouteImport.update({
+  id: '/precos',
+  path: '/precos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -115,6 +128,11 @@ const ClientesNovoRoute = ClientesNovoRouteImport.update({
 const PTokenRoute = PTokenRouteImport.update({
   id: '/p/$token',
   path: '/p/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanoAssinarRoute = PlanoAssinarRouteImport.update({
+  id: '/plano_/assinar',
+  path: '/plano/assinar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjetosIndexRoute = ProjetosIndexRouteImport.update({
@@ -237,16 +255,19 @@ const ProjetosIdContratoVersionRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/avisos': typeof AvisosRoute
+  '/boas-vindas': typeof BoasVindasRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
   '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
   '/plano': typeof PlanoRoute
+  '/precos': typeof PrecosRoute
   '/admin/cupons': typeof AdminCuponsRoute
   '/admin/planos': typeof AdminPlanosRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
   '/p/$token': typeof PTokenRoute
+  '/plano/assinar': typeof PlanoAssinarRoute
   '/projetos/$id': typeof ProjetosIdRoute
   '/projetos/novo': typeof ProjetosNovoRoute
   '/admin/': typeof AdminIndexRoute
@@ -276,16 +297,19 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/avisos': typeof AvisosRoute
+  '/boas-vindas': typeof BoasVindasRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
   '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
   '/plano': typeof PlanoRoute
+  '/precos': typeof PrecosRoute
   '/admin/cupons': typeof AdminCuponsRoute
   '/admin/planos': typeof AdminPlanosRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
   '/p/$token': typeof PTokenRoute
+  '/plano/assinar': typeof PlanoAssinarRoute
   '/projetos/$id': typeof ProjetosIdRoute
   '/projetos/novo': typeof ProjetosNovoRoute
   '/admin': typeof AdminIndexRoute
@@ -316,16 +340,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/avisos': typeof AvisosRoute
+  '/boas-vindas': typeof BoasVindasRoute
   '/cadastro': typeof CadastroRoute
   '/entrar': typeof EntrarRoute
   '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
   '/plano': typeof PlanoRoute
+  '/precos': typeof PrecosRoute
   '/admin/cupons': typeof AdminCuponsRoute
   '/admin/planos': typeof AdminPlanosRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
   '/p/$token': typeof PTokenRoute
+  '/plano_/assinar': typeof PlanoAssinarRoute
   '/projetos/$id': typeof ProjetosIdRoute
   '/projetos/novo': typeof ProjetosNovoRoute
   '/admin/': typeof AdminIndexRoute
@@ -357,16 +384,19 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/avisos'
+    | '/boas-vindas'
     | '/cadastro'
     | '/entrar'
     | '/inicio'
     | '/perfil'
     | '/plano'
+    | '/precos'
     | '/admin/cupons'
     | '/admin/planos'
     | '/clientes/$id'
     | '/clientes/novo'
     | '/p/$token'
+    | '/plano/assinar'
     | '/projetos/$id'
     | '/projetos/novo'
     | '/admin/'
@@ -396,16 +426,19 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/avisos'
+    | '/boas-vindas'
     | '/cadastro'
     | '/entrar'
     | '/inicio'
     | '/perfil'
     | '/plano'
+    | '/precos'
     | '/admin/cupons'
     | '/admin/planos'
     | '/clientes/$id'
     | '/clientes/novo'
     | '/p/$token'
+    | '/plano/assinar'
     | '/projetos/$id'
     | '/projetos/novo'
     | '/admin'
@@ -435,16 +468,19 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/avisos'
+    | '/boas-vindas'
     | '/cadastro'
     | '/entrar'
     | '/inicio'
     | '/perfil'
     | '/plano'
+    | '/precos'
     | '/admin/cupons'
     | '/admin/planos'
     | '/clientes/$id'
     | '/clientes/novo'
     | '/p/$token'
+    | '/plano_/assinar'
     | '/projetos/$id'
     | '/projetos/novo'
     | '/admin/'
@@ -475,16 +511,19 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AvisosRoute: typeof AvisosRoute
+  BoasVindasRoute: typeof BoasVindasRoute
   CadastroRoute: typeof CadastroRoute
   EntrarRoute: typeof EntrarRoute
   InicioRoute: typeof InicioRoute
   PerfilRoute: typeof PerfilRoute
   PlanoRoute: typeof PlanoRoute
+  PrecosRoute: typeof PrecosRoute
   AdminCuponsRoute: typeof AdminCuponsRoute
   AdminPlanosRoute: typeof AdminPlanosRoute
   ClientesIdRoute: typeof ClientesIdRoute
   ClientesNovoRoute: typeof ClientesNovoRoute
   PTokenRoute: typeof PTokenRoute
+  PlanoAssinarRoute: typeof PlanoAssinarRoute
   ProjetosIdRoute: typeof ProjetosIdRoute
   ProjetosNovoRoute: typeof ProjetosNovoRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -528,6 +567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AvisosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/boas-vindas': {
+      id: '/boas-vindas'
+      path: '/boas-vindas'
+      fullPath: '/boas-vindas'
+      preLoaderRoute: typeof BoasVindasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cadastro': {
       id: '/cadastro'
       path: '/cadastro'
@@ -561,6 +607,13 @@ declare module '@tanstack/react-router' {
       path: '/plano'
       fullPath: '/plano'
       preLoaderRoute: typeof PlanoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/precos': {
+      id: '/precos'
+      path: '/precos'
+      fullPath: '/precos'
+      preLoaderRoute: typeof PrecosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -610,6 +663,13 @@ declare module '@tanstack/react-router' {
       path: '/p/$token'
       fullPath: '/p/$token'
       preLoaderRoute: typeof PTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plano_/assinar': {
+      id: '/plano_/assinar'
+      path: '/plano/assinar'
+      fullPath: '/plano/assinar'
+      preLoaderRoute: typeof PlanoAssinarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projetos/': {
@@ -779,16 +839,19 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AvisosRoute: AvisosRoute,
+  BoasVindasRoute: BoasVindasRoute,
   CadastroRoute: CadastroRoute,
   EntrarRoute: EntrarRoute,
   InicioRoute: InicioRoute,
   PerfilRoute: PerfilRoute,
   PlanoRoute: PlanoRoute,
+  PrecosRoute: PrecosRoute,
   AdminCuponsRoute: AdminCuponsRoute,
   AdminPlanosRoute: AdminPlanosRoute,
   ClientesIdRoute: ClientesIdRoute,
   ClientesNovoRoute: ClientesNovoRoute,
   PTokenRoute: PTokenRoute,
+  PlanoAssinarRoute: PlanoAssinarRoute,
   ProjetosIdRoute: ProjetosIdRoute,
   ProjetosNovoRoute: ProjetosNovoRoute,
   AdminIndexRoute: AdminIndexRoute,

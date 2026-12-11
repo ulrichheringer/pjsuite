@@ -168,6 +168,9 @@ func (s *server) adminUser(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
+	if u.Request, err = loadPlanRequest(ctx, s.db, id); err != nil {
+		return err
+	}
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT s.id, p.name, s.kind, s.billing, s.source, c.code, g.name, s.note, s.starts_at, s.ends_at, s.ended_at
 		FROM subscriptions s JOIN plans p ON p.id = s.plan_id

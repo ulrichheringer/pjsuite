@@ -1,30 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import {
   ArrowRight,
   Bell,
   Check,
-  CheckCircle2,
   Eye,
   EyeOff,
   FileSignature,
-  FileText,
   Folder,
-  GripVertical,
   History,
   House,
-  Image,
-  Layers,
   Link2,
   MessageSquare,
-  Plus,
-  Send,
   Users,
   Wallet,
 } from "lucide-react";
-import { getProfile } from "@/api";
-import { Badge, Button, Journey, Logo, type JourneyStep } from "@/ui";
-import "@/landing.css";
+import { getProfile, getPublicPlans, type Billing, type Plan } from "@/api";
+import { Button, Journey, Logo } from "@/ui";
+import { FlowVisual, flow, flowLabels, journeyAt } from "@/flow";
+import { BillingToggle, PricingCards } from "@/pricing";
+import { SiteLayout } from "@/site";
 
 export const Route = createFileRoute("/")({
   beforeLoad: async () => {
@@ -33,160 +28,120 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const flowLabels = ["Montagem", "Contrato", "Assinatura", "Execução", "Entrega"];
-
-const journeyAt = (at: number): JourneyStep[] =>
-  flowLabels.map((label, i) => ({
-    label,
-    state: i < at ? "done" : i === at ? "current" : "upcoming",
-  }));
-
-const flow = [
-  { icon: Layers, title: "Monte do seu jeito", text: "Etapas, prazos, tarefas e pagamento." },
-  { icon: FileText, title: "Contrato versionado", text: "Cada mudança vira uma nova versão." },
-  { icon: Send, title: "Assinatura por link", text: "O cliente assina sem criar conta." },
-  { icon: CheckCircle2, title: "Execução visível", text: "O cliente acompanha o andamento." },
-  { icon: Image, title: "Entrega aprovada", text: "Ajustes e aprovação no mesmo lugar." },
-];
-
 const areas = ["Fotografia", "Design", "Vídeo", "Ilustração", "Arquitetura", "Produção", "Motion"];
 
 function Landing() {
   return (
-    <div className="product landing">
-      <header className="landing-header">
-        <Link to="/" aria-label="PJ Suite">
-          <Logo />
-        </Link>
-        <nav aria-label="Seções">
-          <a href="#fluxo">Como funciona</a>
-          <a href="#recursos">Recursos</a>
-        </nav>
-        <div className="landing-header-actions">
-          <Button asChild variant="ghost">
-            <Link to="/entrar">Entrar</Link>
-          </Button>
-          <Button asChild>
-            <Link to="/cadastro">Criar conta</Link>
-          </Button>
+    <SiteLayout>
+      <section className="landing-hero">
+        <div className="landing-hero-copy">
+          <span className="landing-kicker">
+            <span className="landing-kicker-dot" />
+            Para profissionais criativos PJ
+          </span>
+          <h1>
+            Do combinado à entrega, <em>sem ruído.</em>
+          </h1>
+          <p>Proposta, contrato, assinatura e entregas em um link só para o seu cliente.</p>
+          <div className="landing-cta">
+            <Button asChild size="lg">
+              <Link to="/cadastro">
+                Testar 14 dias grátis
+                <ArrowRight />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <a href="#fluxo">Ver como funciona</a>
+            </Button>
+          </div>
         </div>
-      </header>
+        <HeroStage />
+      </section>
 
-      <main>
-        <section className="landing-hero">
-          <div className="landing-hero-copy">
-            <span className="landing-kicker">
-              <span className="landing-kicker-dot" />
-              Para profissionais criativos PJ
+      <section className="landing-areas" aria-label="Áreas atendidas">
+        <div className="marquee">
+          {[...areas, ...areas].map((area, i) => (
+            <span key={i} aria-hidden={i >= areas.length}>
+              {area}
             </span>
-            <h1>
-              Do combinado à entrega, <em>sem ruído.</em>
-            </h1>
-            <p>Proposta, contrato, assinatura e entregas em um link só para o seu cliente.</p>
-            <div className="landing-cta">
-              <Button asChild size="lg">
-                <Link to="/cadastro">
-                  Criar minha conta
-                  <ArrowRight />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <a href="#fluxo">Ver como funciona</a>
-              </Button>
-            </div>
-          </div>
-          <HeroStage />
-        </section>
+          ))}
+        </div>
+      </section>
 
-        <section className="landing-areas" aria-label="Áreas atendidas">
-          <div className="marquee">
-            {[...areas, ...areas].map((area, i) => (
-              <span key={i} aria-hidden={i >= areas.length}>
-                {area}
-              </span>
-            ))}
-          </div>
-        </section>
+      <FlowSection />
 
-        <FlowSection />
+      <section className="landing-section" id="recursos">
+        <div className="landing-section-head">
+          <span className="eyebrow">RECURSOS</span>
+          <h2>O essencial, bem feito.</h2>
+        </div>
+        <div className="bento">
+          <article className="bento-tile bento-wide">
+            <header>
+              <Wallet size={18} />
+              <h3>Pagamento claro</h3>
+            </header>
+            <PaymentVisual />
+          </article>
+          <article className="bento-tile">
+            <header>
+              <Eye size={18} />
+              <h3>Você escolhe o que o cliente vê</h3>
+            </header>
+            <VisibilityVisual />
+          </article>
+          <article className="bento-tile">
+            <header>
+              <Bell size={18} />
+              <h3>Avisos na hora</h3>
+            </header>
+            <NoticesVisual />
+          </article>
+          <article className="bento-tile bento-ink">
+            <header>
+              <History size={18} />
+              <h3>Tudo registrado</h3>
+            </header>
+            <p className="bento-quote">Cada decisão, com data e autoria.</p>
+            <ol className="bento-timeline">
+              <li>Versão 2 publicada</li>
+              <li>Cliente visualizou</li>
+              <li>Contrato assinado</li>
+              <li>Entrega aprovada</li>
+            </ol>
+          </article>
+        </div>
+      </section>
 
-        <section className="landing-section" id="recursos">
-          <div className="landing-section-head">
-            <span className="eyebrow">RECURSOS</span>
-            <h2>O essencial, bem feito.</h2>
-          </div>
-          <div className="bento">
-            <article className="bento-tile bento-wide">
-              <header>
-                <Wallet size={18} />
-                <h3>Pagamento claro</h3>
-              </header>
-              <PaymentVisual />
-            </article>
-            <article className="bento-tile">
-              <header>
-                <Eye size={18} />
-                <h3>Você escolhe o que o cliente vê</h3>
-              </header>
-              <VisibilityVisual />
-            </article>
-            <article className="bento-tile">
-              <header>
-                <Bell size={18} />
-                <h3>Avisos na hora</h3>
-              </header>
-              <NoticesVisual />
-            </article>
-            <article className="bento-tile bento-ink">
-              <header>
-                <History size={18} />
-                <h3>Tudo registrado</h3>
-              </header>
-              <p className="bento-quote">Cada decisão, com data e autoria.</p>
-              <ol className="bento-timeline">
-                <li>Versão 2 publicada</li>
-                <li>Cliente visualizou</li>
-                <li>Contrato assinado</li>
-                <li>Entrega aprovada</li>
-              </ol>
-            </article>
-          </div>
-        </section>
+      <section className="landing-numbers" aria-label="Em números">
+        <div>
+          <strong>1</strong>
+          <span>link para o cliente</span>
+        </div>
+        <div>
+          <strong>0</strong>
+          <span>apps para instalar</span>
+        </div>
+        <div>
+          <strong>100%</strong>
+          <span>das decisões registradas</span>
+        </div>
+      </section>
 
-        <section className="landing-numbers" aria-label="Em números">
-          <div>
-            <strong>1</strong>
-            <span>link para o cliente</span>
-          </div>
-          <div>
-            <strong>0</strong>
-            <span>apps para instalar</span>
-          </div>
-          <div>
-            <strong>100%</strong>
-            <span>das decisões registradas</span>
-          </div>
-        </section>
+      <PricingTeaser />
 
-        <section className="landing-closing">
-          <h2>
-            Mais tempo para o seu <em>melhor trabalho.</em>
-          </h2>
-          <Button asChild size="lg" variant="secondary">
-            <Link to="/cadastro">
-              Criar minha conta
-              <ArrowRight />
-            </Link>
-          </Button>
-        </section>
-      </main>
-
-      <footer className="landing-footer">
-        <Logo />
-        <span>O trabalho criativo, bem cuidado.</span>
-        <Link to="/entrar">Entrar</Link>
-      </footer>
-    </div>
+      <section className="landing-closing">
+        <h2>
+          Mais tempo para o seu <em>melhor trabalho.</em>
+        </h2>
+        <Button asChild size="lg" variant="secondary">
+          <Link to="/cadastro">
+            Começar grátis
+            <ArrowRight />
+          </Link>
+        </Button>
+      </section>
+    </SiteLayout>
   );
 }
 
@@ -287,7 +242,6 @@ function HeroStage() {
 
 function FlowSection() {
   const [at, setAt] = useState(0);
-  const Visual = [BuildVisual, ContractVisual, SignVisual, ExecutionVisual, DeliveryVisual][at]!;
   return (
     <section className="landing-section flow" id="fluxo">
       <div className="landing-section-head">
@@ -331,117 +285,10 @@ function FlowSection() {
           )}
         </div>
         <div className="flow-visual" key={at} aria-hidden="true">
-          <Visual />
+          <FlowVisual at={at} />
         </div>
       </div>
     </section>
-  );
-}
-
-function BuildVisual() {
-  return (
-    <div className="mini-card">
-      {["Descoberta e alinhamento", "Cobertura do evento", "Tratamento e curadoria"].map(
-        (stage, i) => (
-          <div className="mini-stage" key={stage}>
-            <GripVertical size={14} />
-            <span className="phase-number">{String(i + 1).padStart(2, "0")}</span>
-            <div>
-              <strong>{stage}</strong>
-              <small>{["Até 05 out", "12 out · 14h às 22h", "Até 20 dias após"][i]}</small>
-            </div>
-          </div>
-        ),
-      )}
-      <div className="mini-add">
-        <Plus size={14} /> Adicionar etapa
-      </div>
-    </div>
-  );
-}
-
-function ContractVisual() {
-  return (
-    <div className="mini-versions">
-      <div className="mini-card mini-version back">
-        <small>Versão 1</small>
-        <strong>Preservada</strong>
-      </div>
-      <div className="mini-card mini-version">
-        <div className="mini-version-head">
-          <span className="eyebrow">CONTRATO · VERSÃO 2</span>
-          <Badge>Enviado</Badge>
-        </div>
-        <strong>Casamento Clara e Miguel</strong>
-        <p>Inclui ensaio pré-wedding a pedido da cliente.</p>
-        <code>49dfd383 43ff9068 39d60355</code>
-      </div>
-    </div>
-  );
-}
-
-function SignVisual() {
-  return (
-    <div className="mini-card mini-sign">
-      <span className="eyebrow">VERSÃO 2</span>
-      <strong>Está tudo como combinado?</strong>
-      <div className="mini-input">Clara Mendes</div>
-      <div className="mini-input">clara@exemplo.com</div>
-      <span className="mini-button">
-        <FileSignature size={14} /> Assinar contrato
-      </span>
-      <small>
-        <Check size={12} /> Sem cadastro, sem senha.
-      </small>
-    </div>
-  );
-}
-
-function ExecutionVisual() {
-  return (
-    <div className="mini-card">
-      <div className="app-mini-progress">
-        <span>3 de 4 etapas</span>
-        <b>75%</b>
-        <i>
-          <i style={{ width: "75%" }} />
-        </i>
-      </div>
-      <ul className="app-mini-tasks">
-        {[
-          ["Descoberta e alinhamento", "Concluído"],
-          ["Cobertura do evento", "Concluído"],
-          ["Tratamento e curadoria", "Concluído"],
-          ["Entrega final", "Em execução"],
-        ].map(([stage, status]) => (
-          <li key={stage} data-done={status === "Concluído"}>
-            <span>{status === "Concluído" && <Check size={10} />}</span>
-            {stage}
-            <Badge>{status}</Badge>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function DeliveryVisual() {
-  return (
-    <div className="mini-card mini-delivery">
-      <span className="eyebrow">ENTREGA 1</span>
-      <strong>Galeria final</strong>
-      {["galeria-final.zip · 1,8 GB", "selecao-album.pdf · 12 MB"].map((file) => (
-        <div className="mini-file" key={file}>
-          <FileText size={14} /> {file}
-        </div>
-      ))}
-      <div className="mini-actions">
-        <span className="mini-button">
-          <Check size={14} /> Aprovar
-        </span>
-        <span className="mini-button ghost">Pedir ajuste</span>
-      </div>
-    </div>
   );
 }
 
@@ -511,5 +358,46 @@ function NoticesVisual() {
         </span>
       </li>
     </ul>
+  );
+}
+
+function PricingTeaser() {
+  const [billing, setBilling] = useState<Billing>("month");
+  const [data, setData] = useState<{ trialDays: number; plans: Plan[] }>();
+  useEffect(() => {
+    getPublicPlans().then((outcome) => outcome.kind === "ok" && setData(outcome.value));
+  }, []);
+  if (!data) return null;
+  return (
+    <section className="landing-section" id="precos">
+      <div className="landing-section-head">
+        <span className="eyebrow">PREÇOS</span>
+        <h2>Comece grátis. Escolha depois.</h2>
+        <p>{data.trialDays} dias do Pro completo, sem cartão.</p>
+        <BillingToggle value={billing} onChange={setBilling} />
+      </div>
+      <PricingCards
+        plans={data.plans}
+        billing={billing}
+        trialDays={data.trialDays}
+        action={(plan) => (
+          <Button
+            asChild
+            size="lg"
+            variant={plan.code === "pro" ? "secondary" : "default"}
+            className="pricing-cta"
+          >
+            <Link to="/cadastro">
+              Começar teste grátis
+              <ArrowRight />
+            </Link>
+          </Button>
+        )}
+      />
+      <Link to="/precos" className="pricing-more">
+        Ver perguntas frequentes
+        <ArrowRight size={14} />
+      </Link>
+    </section>
   );
 }

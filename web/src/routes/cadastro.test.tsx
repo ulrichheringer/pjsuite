@@ -13,14 +13,14 @@ async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>, accept = 
   await user.click(screen.getByRole("button", { name: "Criar minha conta" }));
 }
 
-test("signup success posts the form and goes to /perfil", async () => {
+test("signup success posts the form and goes to onboarding", async () => {
   const fetchSpy = mockFetch((path) =>
     path === "/api/signup" ? jsonResponse(201) : new Promise<Response>(() => {}),
   );
   const router = renderAt("/cadastro");
   const user = userEvent.setup();
   await fillAndSubmit(user);
-  await waitFor(() => expect(router.state.location.pathname).toBe("/perfil"));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/boas-vindas"));
   expect(JSON.parse(String(fetchSpy.mock.calls[0][1]?.body))).toEqual({
     name: "Helena Duarte",
     email: "helena@example.com",

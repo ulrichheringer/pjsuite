@@ -102,6 +102,8 @@ func New(db *sql.DB, files storage.Store, admins ...string) *echo.Echo {
 	g.POST("/projects/:id/deliveries/draft/files", s.executableProject(s.uploadDraftFile), s.requireAuth, s.requirePlan)
 	g.DELETE("/projects/:id/deliveries/draft/files/:fid", s.executableProject(s.deleteDraftFile), s.requireAuth, s.requirePlan)
 	g.POST("/projects/:id/deliveries/draft/publish", s.executableProject(s.publishDraft), s.requireAuth, s.requirePlan, bodyLimit)
+	g.GET("/plans", s.publicPlans)
+	g.POST("/onboarding", s.completeOnboarding, s.requireAuth)
 	g.GET("/plan", s.getPlan, s.requireAuth)
 	g.POST("/plan/request", s.requestPlan, s.requireAuth, bodyLimit)
 	g.POST("/plan/redeem", s.redeemCoupon, s.requireAuth, bodyLimit)

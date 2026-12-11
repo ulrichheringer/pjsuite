@@ -157,10 +157,37 @@ func listPlans(ctx context.Context, q querier) ([]plan, error) {
 }
 
 type planRequest struct {
-	Plan      string `json:"plan"`
-	PlanName  string `json:"planName"`
-	Billing   string `json:"billing"`
-	CreatedAt string `json:"createdAt"`
+	Plan          string `json:"plan"`
+	PlanName      string `json:"planName"`
+	Billing       string `json:"billing"`
+	PayerName     string `json:"payerName"`
+	TaxID         string `json:"taxId"`
+	BillingEmail  string `json:"billingEmail"`
+	PaymentMethod string `json:"paymentMethod"`
+	CreatedAt     string `json:"createdAt"`
+}
+
+func loadPlanRequest(ctx context.Context, q querier, userID int64) (*planRequest, error) {
+	var r planRequest
+	err := q.QueryRowContext(ctx,
+		`SELECT p.code, p.name, r.billing, r.payer_name, r.tax_id, r.billing_email, r.payment_method, r.created_at
+		FROM plan_requests r JOIN plans p ON p.id = r.plan_id WHERE r.user_id = ?`, userID).
+		Scan(&r.Plan, &r.PlanName, &r.Billing, &r.PayerName, &r.TaxID, &r.BillingEmail, &r.PaymentMethod, &r.CreatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &r, nil
+}
+
+func (s *server) publicPlans(c *echo.Context) error {
+	plans, err := listPlans(c.Request().Context(), s.db)
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, map[string]any{"trialDays": trialDays, "plans": plans})
 }
 
 func (s *server) getPlan(c *echo.Context) error {
@@ -178,39 +205,94 @@ func (s *server) getPlan(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	var req *planRequest
-	var r planRequest
-	err = s.db.QueryRowContext(ctx,
-		`SELECT p.code, p.name, r.billing, r.created_at FROM plan_requests r JOIN plans p ON p.id = r.plan_id WHERE r.user_id = ?`, userID).
-		Scan(&r.Plan, &r.PlanName, &r.Billing, &r.CreatedAt)
-	if err == nil {
-		req = &r
-	} else if !errors.Is(err, sql.ErrNoRows) {
+	req, err := loadPlanRequest(ctx, s.db, userID)
+	if err != nil {
 		return err
 	}
-	return c.JSON(http.StatusOK, map[string]any{"access": a, "usage": u, "plans": plans, "request": req})
+	return c.JSON(http.StatusOK, map[string]any{"access": a, "usage": u, "plans": plans, "request": req, "trialDays": trialDays})
+}
+
+func validTaxID(digits string) bool {
+	weigh := func(d string, weights []int) int {
+		sum := 0
+		for i, w := range weights {
+			sum += int(d[i]-'0') * w
+		}
+		if r := sum % 11; r >= 2 {
+			return 11 - r
+		}
+		return 0
+	}
+	if strings.Count(digits, digits[:1]) == len(digits) {
+		return false
+	}
+	switch len(digits) {
+	case 11:
+		return weigh(digits, []int{10, 9, 8, 7, 6, 5, 4, 3, 2}) == int(digits[9]-'0') &&
+			weigh(digits, []int{11, 10, 9, 8, 7, 6, 5, 4, 3, 2}) == int(digits[10]-'0')
+	case 14:
+		return weigh(digits, []int{5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}) == int(digits[12]-'0') &&
+			weigh(digits, []int{6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}) == int(digits[13]-'0')
+	}
+	return false
+}
+
+func onlyDigits(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return r
+		}
+		return -1
+	}, s)
 }
 
 func (s *server) requestPlan(c *echo.Context) error {
-	var in struct {
-		Plan    string `json:"plan"`
-		Billing string `json:"billing"`
-	}
+	var in planRequest
 	if err := c.Bind(&in); err != nil {
 		return echo.ErrBadRequest
 	}
+	in.PayerName = strings.TrimSpace(in.PayerName)
+	in.BillingEmail = strings.TrimSpace(in.BillingEmail)
+	in.TaxID = onlyDigits(in.TaxID)
+	errs := fieldErrors{}
 	if in.Billing != "month" && in.Billing != "year" {
-		return invalid(c, http.StatusBadRequest, fieldErrors{"billing": "Escolha mensal ou anual."})
+		errs["billing"] = "Escolha mensal ou anual."
+	}
+	if in.PayerName == "" {
+		errs["payerName"] = "Informe o nome ou a razão social."
+	}
+	if !validTaxID(in.TaxID) {
+		errs["taxId"] = "Confira o CPF ou CNPJ."
+	}
+	if !strings.Contains(in.BillingEmail, "@") {
+		errs["billingEmail"] = "Confira o e-mail de cobrança."
+	}
+	if in.PaymentMethod != "pix" && in.PaymentMethod != "boleto" && in.PaymentMethod != "card" {
+		errs["paymentMethod"] = "Escolha a forma de pagamento."
+	}
+	if len(errs) > 0 {
+		return invalid(c, http.StatusBadRequest, errs)
 	}
 	res, err := s.db.ExecContext(c.Request().Context(),
-		`INSERT INTO plan_requests (user_id, plan_id, billing) SELECT ?, id, ? FROM plans WHERE code = ?
-		ON CONFLICT (user_id) DO UPDATE SET plan_id = excluded.plan_id, billing = excluded.billing, created_at = excluded.created_at`,
-		userIDOf(c), in.Billing, in.Plan)
+		`INSERT INTO plan_requests (user_id, plan_id, billing, payer_name, tax_id, billing_email, payment_method)
+		SELECT ?, id, ?, ?, ?, ?, ? FROM plans WHERE code = ?
+		ON CONFLICT (user_id) DO UPDATE SET plan_id = excluded.plan_id, billing = excluded.billing, payer_name = excluded.payer_name,
+			tax_id = excluded.tax_id, billing_email = excluded.billing_email, payment_method = excluded.payment_method, created_at = excluded.created_at`,
+		userIDOf(c), in.Billing, in.PayerName, in.TaxID, in.BillingEmail, in.PaymentMethod, in.Plan)
 	if err != nil {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return invalid(c, http.StatusBadRequest, fieldErrors{"plan": "Escolha um plano."})
+	}
+	return c.NoContent(http.StatusNoContent)
+}
+
+func (s *server) completeOnboarding(c *echo.Context) error {
+	_, err := s.db.ExecContext(c.Request().Context(),
+		`UPDATE users SET onboarded_at = `+nowSQL+` WHERE id = ? AND onboarded_at IS NULL`, userIDOf(c))
+	if err != nil {
+		return err
 	}
 	return c.NoContent(http.StatusNoContent)
 }

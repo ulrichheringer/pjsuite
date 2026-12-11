@@ -713,8 +713,12 @@ export const markAllNotificationsRead = () =>
 
 export const getMe = () =>
   call("/api/me", {}, async (res) =>
-    z.object({ name: z.string(), email: z.string(), admin: z.boolean() }).parse(await res.json()),
+    z
+      .object({ name: z.string(), email: z.string(), admin: z.boolean(), onboarded: z.boolean() })
+      .parse(await res.json()),
   );
+
+export const completeOnboarding = () => call("/api/onboarding", { method: "POST" }, none);
 
 const planSchema = z.object({
   id: z.number(),
@@ -735,12 +739,22 @@ const billingSchema = z.enum(["month", "year"]);
 export type AccessKind = z.infer<typeof accessKind>;
 export type Billing = z.infer<typeof billingSchema>;
 
+const paymentMethodSchema = z.enum(["pix", "boleto", "card"]);
+
+export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+
 const planRequestSchema = z.object({
   plan: z.string(),
   planName: z.string(),
   billing: billingSchema,
+  payerName: z.string(),
+  taxId: z.string(),
+  billingEmail: z.string(),
+  paymentMethod: paymentMethodSchema,
   createdAt: z.string(),
 });
+
+export type PlanRequest = z.infer<typeof planRequestSchema>;
 
 const planStateSchema = z.object({
   access: z.object({
@@ -752,6 +766,7 @@ const planStateSchema = z.object({
   usage: z.object({ projects: z.number(), storageBytes: z.number() }),
   plans: z.array(planSchema),
   request: planRequestSchema.nullable(),
+  trialDays: z.number(),
 });
 
 export type PlanState = z.infer<typeof planStateSchema>;
@@ -759,8 +774,23 @@ export type PlanState = z.infer<typeof planStateSchema>;
 export const getPlan = () =>
   call("/api/plan", {}, async (res) => planStateSchema.parse(await res.json()));
 
-export const requestPlan = (plan: string, billing: Billing) =>
-  call("/api/plan/request", json("POST", { plan, billing }), none);
+export type Order = Pick<
+  PlanRequest,
+  "plan" | "billing" | "payerName" | "taxId" | "billingEmail" | "paymentMethod"
+>;
+
+export const requestPlan = (order: Order) => call("/api/plan/request", json("POST", order), none);
+
+export const getPublicPlans = () =>
+  call("/api/plans", {}, async (res) =>
+    z.object({ trialDays: z.number(), plans: z.array(planSchema) }).parse(await res.json()),
+  );
+
+export const paymentLabels: Record<PaymentMethod, string> = {
+  pix: "Pix",
+  boleto: "Boleto",
+  card: "Cartão de crédito",
+};
 
 export const redeemCoupon = (code: string) =>
   call("/api/plan/redeem", json("POST", { code }), none);
