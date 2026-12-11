@@ -15,6 +15,10 @@ import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PlanoRouteImport } from './routes/plano'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminCuponsRouteImport } from './routes/admin.cupons'
+import { Route as AdminPlanosRouteImport } from './routes/admin.planos'
 import { Route as ClientesIndexRouteImport } from './routes/clientes.index'
 import { Route as ClientesIdRouteImport } from './routes/clientes.$id'
 import { Route as ClientesNovoRouteImport } from './routes/clientes.novo'
@@ -22,6 +26,8 @@ import { Route as PTokenRouteImport } from './routes/p.$token'
 import { Route as ProjetosIndexRouteImport } from './routes/projetos.index'
 import { Route as ProjetosIdRouteImport } from './routes/projetos.$id'
 import { Route as ProjetosNovoRouteImport } from './routes/projetos.novo'
+import { Route as AdminUsuariosIndexRouteImport } from './routes/admin.usuarios.index'
+import { Route as AdminUsuariosIdRouteImport } from './routes/admin.usuarios.$id'
 import { Route as PTokenAcompanharRouteImport } from './routes/p.$token_.acompanhar'
 import { Route as PTokenAjusteRouteImport } from './routes/p.$token_.ajuste'
 import { Route as PTokenAlteracaoRouteImport } from './routes/p.$token_.alteracao'
@@ -71,6 +77,26 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanoRoute = PlanoRouteImport.update({
+  id: '/plano',
+  path: '/plano',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminCuponsRoute = AdminCuponsRouteImport.update({
+  id: '/admin/cupons',
+  path: '/admin/cupons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPlanosRoute = AdminPlanosRouteImport.update({
+  id: '/admin/planos',
+  path: '/admin/planos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClientesIndexRoute = ClientesIndexRouteImport.update({
   id: '/clientes/',
   path: '/clientes/',
@@ -104,6 +130,16 @@ const ProjetosIdRoute = ProjetosIdRouteImport.update({
 const ProjetosNovoRoute = ProjetosNovoRouteImport.update({
   id: '/projetos/novo',
   path: '/projetos/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsuariosIndexRoute = AdminUsuariosIndexRouteImport.update({
+  id: '/admin/usuarios/',
+  path: '/admin/usuarios/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUsuariosIdRoute = AdminUsuariosIdRouteImport.update({
+  id: '/admin/usuarios/$id',
+  path: '/admin/usuarios/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PTokenAcompanharRoute = PTokenAcompanharRouteImport.update({
@@ -205,13 +241,18 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
+  '/plano': typeof PlanoRoute
+  '/admin/cupons': typeof AdminCuponsRoute
+  '/admin/planos': typeof AdminPlanosRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
   '/p/$token': typeof PTokenRoute
   '/projetos/$id': typeof ProjetosIdRoute
   '/projetos/novo': typeof ProjetosNovoRoute
+  '/admin/': typeof AdminIndexRoute
   '/clientes/': typeof ClientesIndexRoute
   '/projetos/': typeof ProjetosIndexRoute
+  '/admin/usuarios/$id': typeof AdminUsuariosIdRoute
   '/p/$token/acompanhar': typeof PTokenAcompanharRoute
   '/p/$token/ajuste': typeof PTokenAjusteRoute
   '/p/$token/alteracao': typeof PTokenAlteracaoRoute
@@ -228,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/projetos/$id/montagem': typeof ProjetosIdMontagemRoute
   '/projetos/$id/revisao': typeof ProjetosIdRevisaoRoute
   '/projetos/$id/visibilidade': typeof ProjetosIdVisibilidadeRoute
+  '/admin/usuarios/': typeof AdminUsuariosIndexRoute
   '/projetos/$id/contrato/$version': typeof ProjetosIdContratoVersionRoute
   '/projetos/$id/contrato/': typeof ProjetosIdContratoIndexRoute
 }
@@ -238,13 +280,18 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
+  '/plano': typeof PlanoRoute
+  '/admin/cupons': typeof AdminCuponsRoute
+  '/admin/planos': typeof AdminPlanosRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
   '/p/$token': typeof PTokenRoute
   '/projetos/$id': typeof ProjetosIdRoute
   '/projetos/novo': typeof ProjetosNovoRoute
+  '/admin': typeof AdminIndexRoute
   '/clientes': typeof ClientesIndexRoute
   '/projetos': typeof ProjetosIndexRoute
+  '/admin/usuarios/$id': typeof AdminUsuariosIdRoute
   '/p/$token/acompanhar': typeof PTokenAcompanharRoute
   '/p/$token/ajuste': typeof PTokenAjusteRoute
   '/p/$token/alteracao': typeof PTokenAlteracaoRoute
@@ -261,6 +308,7 @@ export interface FileRoutesByTo {
   '/projetos/$id/montagem': typeof ProjetosIdMontagemRoute
   '/projetos/$id/revisao': typeof ProjetosIdRevisaoRoute
   '/projetos/$id/visibilidade': typeof ProjetosIdVisibilidadeRoute
+  '/admin/usuarios': typeof AdminUsuariosIndexRoute
   '/projetos/$id/contrato/$version': typeof ProjetosIdContratoVersionRoute
   '/projetos/$id/contrato': typeof ProjetosIdContratoIndexRoute
 }
@@ -272,13 +320,18 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/inicio': typeof InicioRoute
   '/perfil': typeof PerfilRoute
+  '/plano': typeof PlanoRoute
+  '/admin/cupons': typeof AdminCuponsRoute
+  '/admin/planos': typeof AdminPlanosRoute
   '/clientes/$id': typeof ClientesIdRoute
   '/clientes/novo': typeof ClientesNovoRoute
   '/p/$token': typeof PTokenRoute
   '/projetos/$id': typeof ProjetosIdRoute
   '/projetos/novo': typeof ProjetosNovoRoute
+  '/admin/': typeof AdminIndexRoute
   '/clientes/': typeof ClientesIndexRoute
   '/projetos/': typeof ProjetosIndexRoute
+  '/admin/usuarios/$id': typeof AdminUsuariosIdRoute
   '/p/$token_/acompanhar': typeof PTokenAcompanharRoute
   '/p/$token_/ajuste': typeof PTokenAjusteRoute
   '/p/$token_/alteracao': typeof PTokenAlteracaoRoute
@@ -295,6 +348,7 @@ export interface FileRoutesById {
   '/projetos/$id_/montagem': typeof ProjetosIdMontagemRoute
   '/projetos/$id_/revisao': typeof ProjetosIdRevisaoRoute
   '/projetos/$id_/visibilidade': typeof ProjetosIdVisibilidadeRoute
+  '/admin/usuarios/': typeof AdminUsuariosIndexRoute
   '/projetos/$id_/contrato/$version': typeof ProjetosIdContratoVersionRoute
   '/projetos/$id_/contrato/': typeof ProjetosIdContratoIndexRoute
 }
@@ -307,13 +361,18 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/inicio'
     | '/perfil'
+    | '/plano'
+    | '/admin/cupons'
+    | '/admin/planos'
     | '/clientes/$id'
     | '/clientes/novo'
     | '/p/$token'
     | '/projetos/$id'
     | '/projetos/novo'
+    | '/admin/'
     | '/clientes/'
     | '/projetos/'
+    | '/admin/usuarios/$id'
     | '/p/$token/acompanhar'
     | '/p/$token/ajuste'
     | '/p/$token/alteracao'
@@ -330,6 +389,7 @@ export interface FileRouteTypes {
     | '/projetos/$id/montagem'
     | '/projetos/$id/revisao'
     | '/projetos/$id/visibilidade'
+    | '/admin/usuarios/'
     | '/projetos/$id/contrato/$version'
     | '/projetos/$id/contrato/'
   fileRoutesByTo: FileRoutesByTo
@@ -340,13 +400,18 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/inicio'
     | '/perfil'
+    | '/plano'
+    | '/admin/cupons'
+    | '/admin/planos'
     | '/clientes/$id'
     | '/clientes/novo'
     | '/p/$token'
     | '/projetos/$id'
     | '/projetos/novo'
+    | '/admin'
     | '/clientes'
     | '/projetos'
+    | '/admin/usuarios/$id'
     | '/p/$token/acompanhar'
     | '/p/$token/ajuste'
     | '/p/$token/alteracao'
@@ -363,6 +428,7 @@ export interface FileRouteTypes {
     | '/projetos/$id/montagem'
     | '/projetos/$id/revisao'
     | '/projetos/$id/visibilidade'
+    | '/admin/usuarios'
     | '/projetos/$id/contrato/$version'
     | '/projetos/$id/contrato'
   id:
@@ -373,13 +439,18 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/inicio'
     | '/perfil'
+    | '/plano'
+    | '/admin/cupons'
+    | '/admin/planos'
     | '/clientes/$id'
     | '/clientes/novo'
     | '/p/$token'
     | '/projetos/$id'
     | '/projetos/novo'
+    | '/admin/'
     | '/clientes/'
     | '/projetos/'
+    | '/admin/usuarios/$id'
     | '/p/$token_/acompanhar'
     | '/p/$token_/ajuste'
     | '/p/$token_/alteracao'
@@ -396,6 +467,7 @@ export interface FileRouteTypes {
     | '/projetos/$id_/montagem'
     | '/projetos/$id_/revisao'
     | '/projetos/$id_/visibilidade'
+    | '/admin/usuarios/'
     | '/projetos/$id_/contrato/$version'
     | '/projetos/$id_/contrato/'
   fileRoutesById: FileRoutesById
@@ -407,13 +479,18 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   InicioRoute: typeof InicioRoute
   PerfilRoute: typeof PerfilRoute
+  PlanoRoute: typeof PlanoRoute
+  AdminCuponsRoute: typeof AdminCuponsRoute
+  AdminPlanosRoute: typeof AdminPlanosRoute
   ClientesIdRoute: typeof ClientesIdRoute
   ClientesNovoRoute: typeof ClientesNovoRoute
   PTokenRoute: typeof PTokenRoute
   ProjetosIdRoute: typeof ProjetosIdRoute
   ProjetosNovoRoute: typeof ProjetosNovoRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   ClientesIndexRoute: typeof ClientesIndexRoute
   ProjetosIndexRoute: typeof ProjetosIndexRoute
+  AdminUsuariosIdRoute: typeof AdminUsuariosIdRoute
   PTokenAcompanharRoute: typeof PTokenAcompanharRoute
   PTokenAjusteRoute: typeof PTokenAjusteRoute
   PTokenAlteracaoRoute: typeof PTokenAlteracaoRoute
@@ -430,6 +507,7 @@ export interface RootRouteChildren {
   ProjetosIdMontagemRoute: typeof ProjetosIdMontagemRoute
   ProjetosIdRevisaoRoute: typeof ProjetosIdRevisaoRoute
   ProjetosIdVisibilidadeRoute: typeof ProjetosIdVisibilidadeRoute
+  AdminUsuariosIndexRoute: typeof AdminUsuariosIndexRoute
   ProjetosIdContratoVersionRoute: typeof ProjetosIdContratoVersionRoute
   ProjetosIdContratoIndexRoute: typeof ProjetosIdContratoIndexRoute
 }
@@ -476,6 +554,34 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plano': {
+      id: '/plano'
+      path: '/plano'
+      fullPath: '/plano'
+      preLoaderRoute: typeof PlanoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/cupons': {
+      id: '/admin/cupons'
+      path: '/admin/cupons'
+      fullPath: '/admin/cupons'
+      preLoaderRoute: typeof AdminCuponsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/planos': {
+      id: '/admin/planos'
+      path: '/admin/planos'
+      fullPath: '/admin/planos'
+      preLoaderRoute: typeof AdminPlanosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clientes/': {
@@ -525,6 +631,20 @@ declare module '@tanstack/react-router' {
       path: '/projetos/novo'
       fullPath: '/projetos/novo'
       preLoaderRoute: typeof ProjetosNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/usuarios/': {
+      id: '/admin/usuarios/'
+      path: '/admin/usuarios'
+      fullPath: '/admin/usuarios/'
+      preLoaderRoute: typeof AdminUsuariosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/usuarios/$id': {
+      id: '/admin/usuarios/$id'
+      path: '/admin/usuarios/$id'
+      fullPath: '/admin/usuarios/$id'
+      preLoaderRoute: typeof AdminUsuariosIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/p/$token_/acompanhar': {
@@ -663,13 +783,18 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   InicioRoute: InicioRoute,
   PerfilRoute: PerfilRoute,
+  PlanoRoute: PlanoRoute,
+  AdminCuponsRoute: AdminCuponsRoute,
+  AdminPlanosRoute: AdminPlanosRoute,
   ClientesIdRoute: ClientesIdRoute,
   ClientesNovoRoute: ClientesNovoRoute,
   PTokenRoute: PTokenRoute,
   ProjetosIdRoute: ProjetosIdRoute,
   ProjetosNovoRoute: ProjetosNovoRoute,
+  AdminIndexRoute: AdminIndexRoute,
   ClientesIndexRoute: ClientesIndexRoute,
   ProjetosIndexRoute: ProjetosIndexRoute,
+  AdminUsuariosIdRoute: AdminUsuariosIdRoute,
   PTokenAcompanharRoute: PTokenAcompanharRoute,
   PTokenAjusteRoute: PTokenAjusteRoute,
   PTokenAlteracaoRoute: PTokenAlteracaoRoute,
@@ -686,6 +811,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjetosIdMontagemRoute: ProjetosIdMontagemRoute,
   ProjetosIdRevisaoRoute: ProjetosIdRevisaoRoute,
   ProjetosIdVisibilidadeRoute: ProjetosIdVisibilidadeRoute,
+  AdminUsuariosIndexRoute: AdminUsuariosIndexRoute,
   ProjetosIdContratoVersionRoute: ProjetosIdContratoVersionRoute,
   ProjetosIdContratoIndexRoute: ProjetosIdContratoIndexRoute,
 }

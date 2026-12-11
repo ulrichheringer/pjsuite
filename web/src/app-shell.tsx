@@ -1,14 +1,37 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, ChevronRight, Folder, House, Settings, Users } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  CreditCard,
+  Folder,
+  House,
+  Settings,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import {
   getDeliveries,
+  getMe,
   getNotifications,
+  getPlan,
   getProfile,
   getProject,
+  planRequiredEvent,
   type Deliveries,
+  type PlanState,
   type Project,
 } from "@/api";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { projectJourney } from "@/journey";
 import {
   Sidebar,
@@ -22,15 +45,25 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Avatar, Button, Journey, Logo } from "@/ui";
+import { Avatar, Banner, Button, Journey, Logo } from "@/ui";
 
-type Shell = { unread: number; setUnread: (unread: number) => void; name: string };
+type Shell = {
+  unread: number;
+  setUnread: (unread: number) => void;
+  name: string;
+  refreshPlan: () => void;
+};
 
-const ShellContext = createContext<Shell>({ unread: 0, setUnread: () => {}, name: "" });
+const ShellContext = createContext<Shell>({
+  unread: 0,
+  setUnread: () => {},
+  name: "",
+  refreshPlan: () => {},
+});
 
 export const useShell = () => useContext(ShellContext);
 
-const proSections = ["inicio", "projetos", "clientes", "avisos", "perfil"];
+const proSections = ["inicio", "projetos", "clientes", "avisos", "perfil", "plano", "admin"];
 
 export const isProPath = (path: string) => proSections.includes(path.split("/")[1] ?? "");
 
@@ -39,6 +72,7 @@ const nav = [
   { to: "/projetos", label: "Projetos", icon: Folder },
   { to: "/clientes", label: "Clientes", icon: Users },
   { to: "/avisos", label: "Avisos", icon: Bell },
+  { to: "/plano", label: "Plano", icon: CreditCard },
 ] as const;
 
 const segmentLabels: Record<string, string> = {
@@ -57,7 +91,44 @@ const segmentLabels: Record<string, string> = {
   entrega: "Entregas",
   conclusao: "Conclusão",
   historico: "Histórico",
+  plano: "Plano",
+  admin: "Admin",
+  usuarios: "Usuários",
+  cupons: "Cupons",
+  planos: "Planos",
 };
+
+const dayMs = 24 * 60 * 60 * 1000;
+
+function PlanNotice({ plan }: { plan?: PlanState }) {
+  if (!plan) return null;
+  const { kind, endsAt } = plan.access;
+  if (kind === "expired") {
+    return (
+      <div className="plan-notice">
+        <Banner title="Seu acesso venceu." tone="warning">
+          Seus projetos continuam disponíveis para consulta e seus clientes seguem acessando os
+          links. Para voltar a editar, escolha um plano.
+        </Banner>
+        <Button asChild size="sm">
+          <Link to="/plano">Ver planos</Link>
+        </Button>
+      </div>
+    );
+  }
+  const days = endsAt ? Math.ceil((new Date(endsAt).getTime() - Date.now()) / dayMs) : Infinity;
+  if (kind !== "trial" || days > 3) return null;
+  return (
+    <div className="plan-notice">
+      <Banner title={days <= 1 ? "Seu teste termina hoje." : `Seu teste termina em ${days} dias.`}>
+        Escolha um plano para continuar editando sem interrupção.
+      </Banner>
+      <Button asChild size="sm" variant="outline">
+        <Link to="/plano">Ver planos</Link>
+      </Button>
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -67,6 +138,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const projectId = /^\/projetos\/(\d+)/.exec(path)?.[1];
   const [project, setProject] = useState<Project>();
   const [deliveries, setDeliveries] = useState<Deliveries>();
+  const [admin, setAdmin] = useState(false);
+  const [plan, setPlan] = useState<PlanState>();
+  const [blocked, setBlocked] = useState<string>();
+  const refreshPlan = useCallback(() => {
+    getPlan().then((outcome) => outcome.kind === "ok" && setPlan(outcome.value));
+  }, []);
+
+  useEffect(() => {
+    getMe().then((outcome) => outcome.kind === "ok" && setAdmin(outcome.value.admin));
+    refreshPlan();
+    const onBlocked = (e: Event) => {
+      setBlocked((e as CustomEvent<string>).detail);
+      refreshPlan();
+    };
+    window.addEventListener(planRequiredEvent, onBlocked);
+    return () => window.removeEventListener(planRequiredEvent, onBlocked);
+  }, [refreshPlan]);
 
   useEffect(() => {
     getProfile().then((outcome) => {
@@ -94,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = path.split("/")[1] ?? "";
 
   return (
-    <ShellContext.Provider value={{ unread, setUnread, name }}>
+    <ShellContext.Provider value={{ unread, setUnread, name, refreshPlan }}>
       <SidebarProvider
         style={{ "--sidebar-width": "232px" } as React.CSSProperties}
         className="product pro-product"
@@ -120,6 +208,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              {admin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={section === "admin"}>
+                    <Link to="/admin">
+                      <ShieldCheck />
+                      <span>Admin</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
@@ -138,6 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="pro-body">
           <Topbar path={path} project={project} unread={unread} />
           <main className="pro-main">
+            {section !== "plano" && <PlanNotice plan={plan} />}
             {projectId && (
               <ProjectTabs id={projectId} project={project} deliveries={deliveries} path={path} />
             )}
@@ -145,6 +244,20 @@ export function AppShell({ children }: { children: ReactNode }) {
           </main>
         </div>
       </SidebarProvider>
+      <AlertDialog open={!!blocked} onOpenChange={(open) => !open && setBlocked(undefined)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Seu plano não permite esta ação</AlertDialogTitle>
+            <AlertDialogDescription>{blocked}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Agora não</AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Link to="/plano">Ver planos</Link>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ShellContext.Provider>
   );
 }
@@ -167,7 +280,9 @@ function Topbar({ path, project, unread }: { path: string; project?: Project; un
               : "Novo cliente"
             : i === 3 && segments[2] === "contrato"
               ? `Versão ${segment}`
-              : (segmentLabels[segment] ?? segment);
+              : i === 2 && segments[0] === "admin" && /^\d+$/.test(segment)
+                ? "Usuário"
+                : (segmentLabels[segment] ?? segment);
     return { href, label };
   });
 

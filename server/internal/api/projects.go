@@ -123,7 +123,14 @@ func (s *server) createProject(c *echo.Context) error {
 }
 
 func (s *server) insertProject(c *echo.Context, p project, populate func(ctx context.Context, tx *sql.Tx, projectID int64) error) error {
-	err := s.inTx(c, func(ctx context.Context, tx *sql.Tx) error {
+	msg, err := s.projectLimit(c.Request().Context(), userIDOf(c))
+	if err != nil {
+		return err
+	}
+	if msg != "" {
+		return planRequired(c, msg)
+	}
+	err = s.inTx(c, func(ctx context.Context, tx *sql.Tx) error {
 		err := tx.QueryRowContext(ctx,
 			`INSERT INTO projects (user_id, client_id, name, area, reference, goal, structure, scope, outcome, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
 			userIDOf(c), p.ClientID, p.Name, p.Area, p.Reference, p.Goal, p.Structure, p.Scope, p.Outcome, p.Notes).Scan(&p.ID)

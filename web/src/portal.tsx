@@ -102,9 +102,11 @@ export function PortalPage({
       </main>
       <footer className="client-footer">
         <span>Seu projeto. Seus combinados. Tudo aqui.</span>
-        <a href="/" className="client-footer-brand">
-          Feito com <Logo />
-        </a>
+        {portal?.branding && (
+          <a href="/" className="client-footer-brand">
+            Feito com <Logo />
+          </a>
+        )}
       </footer>
     </div>
   );

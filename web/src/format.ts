@@ -27,3 +27,13 @@ export const amountText = (cents: number) =>
 
 export const dateTime = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+
+export const date = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
+
+export const bytes = (n: number) =>
+  n >= 1 << 30
+    ? `${(n / (1 << 30)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} GB`
+    : `${Math.round(n / (1 << 20)).toLocaleString("pt-BR")} MB`;
+
+export const until = (iso: string) =>
+  new Date(new Date(iso).getTime() - 1).toLocaleDateString("pt-BR");

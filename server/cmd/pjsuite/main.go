@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 
 	"github.com/labstack/echo/v5"
@@ -41,7 +42,8 @@ func run() error {
 	}
 
 	sc := echo.StartConfig{Address: env("PJSUITE_ADDR", ":8080")}
-	return sc.Start(ctx, api.New(db, files))
+	admins := strings.FieldsFunc(os.Getenv("PJSUITE_ADMIN_EMAILS"), func(r rune) bool { return r == ',' || r == ' ' })
+	return sc.Start(ctx, api.New(db, files, admins...))
 }
 
 func env(key, def string) string {

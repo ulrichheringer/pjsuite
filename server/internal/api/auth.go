@@ -78,8 +78,7 @@ func (s *server) signup(c *echo.Context) error {
 	res, err := tx.ExecContext(ctx,
 		`INSERT INTO users (email, name, password_hash, terms_accepted_at) VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`,
 		req.Email, req.Name, string(hash))
-	var sqlErr *sqlite.Error
-	if errors.As(err, &sqlErr) && sqlErr.Code() == sqliteUnique {
+	if isUnique(err) {
 		return invalid(c, http.StatusConflict, fieldErrors{"email": "E-mail já cadastrado"})
 	}
 	if err != nil {
@@ -94,6 +93,9 @@ func (s *server) signup(c *echo.Context) error {
 		userID, req.Name, req.Email); err != nil {
 		return err
 	}
+	if err := startTrial(ctx, tx, userID); err != nil {
+		return err
+	}
 	if err := tx.Commit(); err != nil {
 		return err
 	}
@@ -101,6 +103,11 @@ func (s *server) signup(c *echo.Context) error {
 		return err
 	}
 	return c.NoContent(http.StatusCreated)
+}
+
+func isUnique(err error) bool {
+	var sqlErr *sqlite.Error
+	return errors.As(err, &sqlErr) && sqlErr.Code() == sqliteUnique
 }
 
 func (s *server) startSession(c *echo.Context, userID int64) error {
@@ -180,11 +187,15 @@ func (s *server) me(c *echo.Context) error {
 		ID    int64  `json:"id"`
 		Email string `json:"email"`
 		Name  string `json:"name"`
+		Admin bool   `json:"admin"`
 	}
 	user.ID = userIDOf(c)
-	err := s.db.QueryRowContext(c.Request().Context(),
-		`SELECT email, name FROM users WHERE id = ?`, user.ID).Scan(&user.Email, &user.Name)
+	ctx := c.Request().Context()
+	err := s.db.QueryRowContext(ctx, `SELECT email, name FROM users WHERE id = ?`, user.ID).Scan(&user.Email, &user.Name)
 	if err != nil {
+		return err
+	}
+	if user.Admin, err = s.isAdmin(ctx, user.ID); err != nil {
 		return err
 	}
 	return c.JSON(http.StatusOK, user)

@@ -24,6 +24,8 @@ export const profileSchema = z.object({
 export type Profile = z.infer<typeof profileSchema>;
 export type ProfileInput = Omit<Profile, "hasAvatar">;
 
+export const planRequiredEvent = "pjsuite:plan-required";
+
 const errorsBody = z.object({ errors: z.record(z.string()) });
 
 async function call<T>(
@@ -47,6 +49,8 @@ async function call<T>(
   }
   if (res.status === 401 && guard401) return { kind: "unauthorized" };
   const body = errorsBody.safeParse(await res.json().catch(() => null));
+  if (res.status === 402 && body.success && body.data.errors.plan)
+    window.dispatchEvent(new CustomEvent(planRequiredEvent, { detail: body.data.errors.plan }));
   if (body.success) return { kind: "invalid", status: res.status, errors: body.data.errors };
   return { kind: "failed", status: res.status };
 }
@@ -554,6 +558,7 @@ const portalSchema = z.object({
   content: clientViewSchema,
   signature: receiptSchema.nullable(),
   progress: z.array(z.object({ name: z.string(), status: stageStatusSchema })).optional(),
+  branding: z.boolean().optional(),
   deliveries: z
     .array(
       z.object({
@@ -705,3 +710,185 @@ export const markNotificationRead = (id: number) =>
 
 export const markAllNotificationsRead = () =>
   call("/api/notifications/read-all", { method: "POST" }, none);
+
+export const getMe = () =>
+  call("/api/me", {}, async (res) =>
+    z.object({ name: z.string(), email: z.string(), admin: z.boolean() }).parse(await res.json()),
+  );
+
+const planSchema = z.object({
+  id: z.number(),
+  code: z.string(),
+  name: z.string(),
+  monthlyCents: z.number(),
+  yearlyCents: z.number(),
+  maxProjects: z.number(),
+  storageMb: z.number(),
+  branding: z.boolean(),
+});
+
+export type Plan = z.infer<typeof planSchema>;
+
+const accessKind = z.enum(["trial", "paid", "comp", "expired"]);
+const billingSchema = z.enum(["month", "year"]);
+
+export type AccessKind = z.infer<typeof accessKind>;
+export type Billing = z.infer<typeof billingSchema>;
+
+const planRequestSchema = z.object({
+  plan: z.string(),
+  planName: z.string(),
+  billing: billingSchema,
+  createdAt: z.string(),
+});
+
+const planStateSchema = z.object({
+  access: z.object({
+    plan: planSchema.nullable(),
+    kind: accessKind,
+    billing: billingSchema.nullable(),
+    endsAt: z.string().nullable(),
+  }),
+  usage: z.object({ projects: z.number(), storageBytes: z.number() }),
+  plans: z.array(planSchema),
+  request: planRequestSchema.nullable(),
+});
+
+export type PlanState = z.infer<typeof planStateSchema>;
+
+export const getPlan = () =>
+  call("/api/plan", {}, async (res) => planStateSchema.parse(await res.json()));
+
+export const requestPlan = (plan: string, billing: Billing) =>
+  call("/api/plan/request", json("POST", { plan, billing }), none);
+
+export const redeemCoupon = (code: string) =>
+  call("/api/plan/redeem", json("POST", { code }), none);
+
+export const accessLabels: Record<AccessKind, string> = {
+  trial: "Teste",
+  paid: "Pago",
+  comp: "Cortesia",
+  expired: "Vencido",
+};
+
+export const billingLabels: Record<Billing, string> = { month: "Mensal", year: "Anual" };
+
+const adminSummarySchema = z.object({
+  users: z.number(),
+  trials: z.number(),
+  trialsEnding: z.number(),
+  paid: z.number(),
+  comp: z.number(),
+  expired: z.number(),
+  requests: z.number(),
+  mrrCents: z.number(),
+  activeCoupons: z.number(),
+});
+
+export type AdminSummary = z.infer<typeof adminSummarySchema>;
+
+const adminUserSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  email: z.string(),
+  createdAt: z.string(),
+  kind: accessKind,
+  plan: z.string().nullable(),
+  billing: billingSchema.nullable(),
+  endsAt: z.string().nullable(),
+  projects: z.number(),
+  request: planRequestSchema.nullable(),
+});
+
+export type AdminUser = z.infer<typeof adminUserSchema>;
+
+const adminUserDetailSchema = z.object({
+  user: adminUserSchema,
+  usage: z.object({ projects: z.number(), storageBytes: z.number() }),
+  history: z.array(
+    z.object({
+      id: z.number(),
+      plan: z.string(),
+      kind: z.enum(["trial", "paid", "comp"]),
+      billing: billingSchema.nullable(),
+      source: z.enum(["signup", "admin", "coupon"]),
+      coupon: z.string().nullable(),
+      grantedBy: z.string().nullable(),
+      note: z.string(),
+      startsAt: z.string(),
+      endsAt: z.string().nullable(),
+      endedAt: z.string().nullable(),
+    }),
+  ),
+});
+
+export type AdminUserDetail = z.infer<typeof adminUserDetailSchema>;
+
+const couponSchema = z.object({
+  id: z.number(),
+  code: z.string(),
+  plan: z.string(),
+  kind: z.enum(["trial", "comp"]),
+  days: z.number().nullable(),
+  maxRedemptions: z.number().nullable(),
+  redemptions: z.number(),
+  expiresAt: z.string().nullable(),
+  disabled: z.boolean(),
+  note: z.string(),
+  createdAt: z.string(),
+});
+
+export type Coupon = z.infer<typeof couponSchema>;
+
+export type SubscriptionInput = {
+  plan: string;
+  kind: "trial" | "paid" | "comp";
+  billing: Billing | null;
+  endsOn: string | null;
+  note: string;
+};
+
+export type CouponInput = {
+  code: string;
+  plan: string;
+  kind: "trial" | "comp";
+  days: number | null;
+  maxRedemptions: number | null;
+  expiresOn: string | null;
+  note: string;
+};
+
+export const getAdminSummary = () =>
+  call("/api/admin/summary", {}, async (res) => adminSummarySchema.parse(await res.json()));
+
+export const listAdminUsers = (q: string, status: string) =>
+  call(`/api/admin/users?${new URLSearchParams({ q, status })}`, {}, async (res) =>
+    z.array(adminUserSchema).parse(await res.json()),
+  );
+
+export const getAdminUser = (id: string) =>
+  call(`/api/admin/users/${encodeURIComponent(id)}`, {}, async (res) =>
+    adminUserDetailSchema.parse(await res.json()),
+  );
+
+export const setSubscription = (id: string, input: SubscriptionInput) =>
+  call(`/api/admin/users/${encodeURIComponent(id)}/subscription`, json("POST", input), none);
+
+export const endSubscription = (id: string) =>
+  call(`/api/admin/users/${encodeURIComponent(id)}/subscription/end`, { method: "POST" }, none);
+
+export const listCoupons = () =>
+  call("/api/admin/coupons", {}, async (res) => z.array(couponSchema).parse(await res.json()));
+
+export const createCoupon = (input: CouponInput) =>
+  call("/api/admin/coupons", json("POST", input), none);
+
+export const disableCoupon = (id: number) =>
+  call(`/api/admin/coupons/${id}/disable`, { method: "POST" }, none);
+
+export const listAdminPlans = () =>
+  call("/api/admin/plans", {}, async (res) => z.array(planSchema).parse(await res.json()));
+
+export const savePlan = (plan: Plan) =>
+  call(`/api/admin/plans/${plan.id}`, json("PUT", plan), none);
